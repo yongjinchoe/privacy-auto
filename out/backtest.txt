@@ -1,0 +1,80 @@
+{"final_equity": 148877.81, "total_return_pct": 1388.78, "cagr_pct": 25.43, "mdd_pct": -90.39, "sharpe": 0.74, "cash_depletion_episodes": 0, "cash_depleted_days": 0, "max_underwater_days": 385, "unrecovered_at_end": false, "realized_pnl": 0.0, "trades": 1, "avg_cash_ratio_pct": 1.3, "costs": 6.7, "policy": "BUY_HOLD", "scenario": "OPTIMISTIC"}
+{"final_equity": 46512.08, "total_return_pct": 365.12, "cagr_pct": 13.76, "mdd_pct": -49.24, "sharpe": 0.59, "cash_depletion_episodes": 2, "cash_depleted_days": 58, "max_underwater_days": 50, "unrecovered_at_end": false, "realized_pnl": 38977.72, "trades": 1474, "avg_cash_ratio_pct": 83.01, "costs": 459.51, "policy": "CLASSIC_SPLIT", "scenario": "OPTIMISTIC"}
+{"final_equity": 5169.61, "total_return_pct": -48.3, "cagr_pct": -5.38, "mdd_pct": -81.77, "sharpe": 0.2, "cash_depletion_episodes": 65, "cash_depleted_days": 65, "max_underwater_days": 4001, "unrecovered_at_end": true, "realized_pnl": -3088.35, "trades": 5756, "avg_cash_ratio_pct": 61.73, "costs": 2340.52, "policy": "V16_APPROX", "scenario": "OPTIMISTIC"}
+{"final_equity": 104476.83, "total_return_pct": 944.77, "cagr_pct": 21.75, "mdd_pct": -58.68, "sharpe": 0.68, "cash_depletion_episodes": 9, "cash_depleted_days": 280, "max_underwater_days": 104, "unrecovered_at_end": false, "realized_pnl": 104407.09, "trades": 4165, "avg_cash_ratio_pct": 62.17, "costs": 2449.02, "policy": "V16_LOT", "scenario": "OPTIMISTIC"}
+{"final_equity": 6776.17, "total_return_pct": -32.24, "cagr_pct": -7.82, "mdd_pct": -64.38, "sharpe": 0.15, "cash_depletion_episodes": 19, "cash_depleted_days": 19, "max_underwater_days": 1478, "unrecovered_at_end": true, "realized_pnl": -2071.43, "trades": 2476, "avg_cash_ratio_pct": 65.02, "costs": 1078.18, "policy": "V16_OPTIMIZED", "scenario": "OPTIMISTIC", "chosen_params": {"recovery_spread": "0.038", "recovery_budget": "250"}, "test_start": "2022-02-24"}
+{"final_equity": 141280.02, "total_return_pct": 1312.8, "cagr_pct": 24.88, "mdd_pct": -90.51, "sharpe": 0.75, "cash_depletion_episodes": 1, "cash_depleted_days": 2999, "max_underwater_days": 396, "unrecovered_at_end": false, "realized_pnl": 0.0, "trades": 1, "avg_cash_ratio_pct": 0.0, "costs": 6.99, "policy": "BUY_HOLD", "scenario": "CONSERVATIVE"}
+{"final_equity": 31955.33, "total_return_pct": 219.55, "cagr_pct": 10.24, "mdd_pct": -72.74, "sharpe": 0.44, "cash_depletion_episodes": 6, "cash_depleted_days": 399, "max_underwater_days": 65, "unrecovered_at_end": false, "realized_pnl": 24732.95, "trades": 1142, "avg_cash_ratio_pct": 69.44, "costs": 368.05, "policy": "CLASSIC_SPLIT", "scenario": "CONSERVATIVE"}
+{"final_equity": 4.69, "total_return_pct": -99.95, "cagr_pct": -47.43, "mdd_pct": -99.95, "sharpe": -2.26, "cash_depletion_episodes": 119, "cash_depleted_days": 2414, "max_underwater_days": 4354, "unrecovered_at_end": true, "realized_pnl": -9914.68, "trades": 953, "avg_cash_ratio_pct": 86.62, "costs": 154.37, "policy": "V16_APPROX", "scenario": "CONSERVATIVE"}
+{"final_equity": 16343.9, "total_return_pct": 63.44, "cagr_pct": 4.21, "mdd_pct": -85.51, "sharpe": 0.45, "cash_depletion_episodes": 52, "cash_depleted_days": 901, "max_underwater_days": 387, "unrecovered_at_end": false, "realized_pnl": 30163.82, "trades": 2531, "avg_cash_ratio_pct": 31.41, "costs": 1417.23, "policy": "V16_LOT", "scenario": "CONSERVATIVE"}
+{"final_equity": 9.14, "total_return_pct": -99.91, "cagr_pct": -76.86, "mdd_pct": -99.91, "sharpe": -2.37, "cash_depletion_episodes": 79, "cash_depleted_days": 906, "max_underwater_days": 1743, "unrecovered_at_end": true, "realized_pnl": -9948.58, "trades": 540, "avg_cash_ratio_pct": 76.09, "costs": 77.61, "policy": "V16_OPTIMIZED", "scenario": "CONSERVATIVE", "chosen_params": {"recovery_spread": "0.025", "recovery_budget": "120"}, "test_start": "2022-02-24"}
+{
+ "2020_코로나급락": {
+  "final_equity": 8310.45,
+  "total_return_pct": -16.9,
+  "cagr_pct": -36.86,
+  "mdd_pct": -38.35,
+  "sharpe": -0.55,
+  "cash_depletion_episodes": 0,
+  "cash_depleted_days": 0,
+  "max_underwater_days": 130,
+  "unrecovered_at_end": true,
+  "realized_pnl": -1703.15,
+  "trades": 220,
+  "avg_cash_ratio_pct": 80.64,
+  "costs": 81.61,
+  "policy": "V16_APPROX",
+  "scenario": "OPTIMISTIC"
+ },
+ "2022_반도체하락": {
+  "final_equity": 3571.85,
+  "total_return_pct": -64.28,
+  "cagr_pct": -64.81,
+  "mdd_pct": -71.07,
+  "sharpe": -1.03,
+  "cash_depletion_episodes": 8,
+  "cash_depleted_days": 8,
+  "max_underwater_days": 359,
+  "unrecovered_at_end": true,
+  "realized_pnl": -6249.94,
+  "trades": 520,
+  "avg_cash_ratio_pct": 47.2,
+  "costs": 218.28,
+  "policy": "V16_APPROX",
+  "scenario": "OPTIMISTIC"
+ },
+ "2023_강한상승": {
+  "final_equity": 13811.7,
+  "total_return_pct": 38.12,
+  "cagr_pct": 24.36,
+  "mdd_pct": -15.81,
+  "sharpe": 1.11,
+  "cash_depletion_episodes": 0,
+  "cash_depleted_days": 0,
+  "max_underwater_days": 1,
+  "unrecovered_at_end": false,
+  "realized_pnl": 3999.97,
+  "trades": 755,
+  "avg_cash_ratio_pct": 79.9,
+  "costs": 349.93,
+  "policy": "V16_APPROX",
+  "scenario": "OPTIMISTIC"
+ },
+ "2026_자금소진구간": {
+  "final_equity": 3645.12,
+  "total_return_pct": -63.55,
+  "cagr_pct": -99.62,
+  "mdd_pct": -66.54,
+  "sharpe": -2.15,
+  "cash_depletion_episodes": 0,
+  "cash_depleted_days": 0,
+  "max_underwater_days": 60,
+  "unrecovered_at_end": true,
+  "realized_pnl": -3449.11,
+  "trades": 73,
+  "avg_cash_ratio_pct": 29.97,
+  "costs": 23.68,
+  "policy": "V16_APPROX",
+  "scenario": "OPTIMISTIC"
+ }
+}
