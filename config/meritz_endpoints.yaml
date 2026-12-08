@@ -12,7 +12,7 @@ spec_date: "2026-12-08"
 symbol: SOXL
 order_exchange_code: "0066"     # ovrs_exch_vndr_idno (주문·예약용)
 quote_exchange_code: "AX"       # mrkt_cls_code (시세용)
-exchange_verified: false
+exchange_verified: true      # 2026-12-08 조회 점검: 시세 AX 응답, 보유잔고 거래소 0066 확인
 endpoints:
   overseas_buy:            {method: POST, path: "/trading/v1/overseas/orders/buy", ok: ["0001"]}
   overseas_sell:           {method: POST, path: "/trading/v1/overseas/orders/sell", ok: ["0001"]}
