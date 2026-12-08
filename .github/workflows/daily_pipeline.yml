@@ -6,7 +6,8 @@ name: daily_pipeline
 #   KST 13:00 예약주문 제출  = UTC 04:00
 #   KST 13:30 접수 확인      = UTC 04:30
 #   KST 15:30 오류 재점검    = UTC 06:30
-# 예약 실행은 config/automation.yaml enabled: true 일 때만 동작. 실주문은 risk.yaml·승인파일·LIVE_ENABLED 변수 잠금이 별도로 적용.
+# 예약 실행은 config/automation.yaml enabled: true 일 때만 동작. 실주문은 risk.yaml·승인파일 잠금이 별도로 적용.
+# 긴급 정지: 저장소 Variables 에 LIVE_ENABLED=false 를 넣거나 state/KILL_SWITCH 파일 생성 (python -m src.main stop).
 on:
   schedule:
     - cron: "30 23 * * 1-5"

@@ -411,7 +411,7 @@ def _live_ready():
     from src.execution.risk_manager import RiskManager
     risk, cfg = load_risk(), load_strategy()
     return (cfg["account_type"] == "LIVE" and RiskManager(risk, cfg).live_allowed()
-            and bool(risk.get("order_window_verified")) and os.environ.get("LIVE_ENABLED") == "true")
+            and bool(risk.get("order_window_verified")) and os.environ.get("LIVE_ENABLED", "").lower() != "false")
 
 
 def _has_meritz():

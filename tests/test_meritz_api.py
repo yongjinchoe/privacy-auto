@@ -115,6 +115,7 @@ def test_exchange_unverified_blocks_order():
 def test_reserved_date_basis_unverified_blocks_order():
     a = api(allow_orders=True)
     a.ep["exchange_verified"] = True
+    a.ep["reservation"]["date_basis_verified"] = False
     with pytest.raises(UnsupportedOrderType, match="예약일"):
         a.submit(order())
 

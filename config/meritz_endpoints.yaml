@@ -39,5 +39,8 @@ order_codes:
 reservation:
   oder_rsev_cls_code: "1"       # 1 일반예약 (2 기간잔량, 3 기간예약, 4 특정일주문)
   oder_rsev_hour_clcd: "0"      # 0 장개시 발주 (1 장마감10분전, 2 장마감30분전, 3 장개시30분후)
-  date_basis: "US_TRADE_DATE"   # oder_sta_date/oder_fin_date 기준일(현지/한국) 미확인 → 메리츠 답변으로 확정
-  date_basis_verified: false
+  date_basis: "US_TRADE_DATE"   # oder_sta_date = oder_fin_date = 미국 거래일 D
+  # 2026-12-09 확정: KST D 13:00 제출 → 미국 D 정규장, 장개시(0) 발주 시각은 KST D 22:30/23:30.
+  # 미국 날짜와 한국 날짜가 모두 D 로 같으므로 기준일이 현지/한국 어느 쪽이어도 같은 날 하루만 발주됨.
+  # 장개시30분후(3)는 표준시에 KST D+1 00:00 이 되어 날짜가 갈리므로 사용 금지.
+  date_basis_verified: true

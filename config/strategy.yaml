@@ -1,7 +1,7 @@
 # PRIVACY AUTO 전략 설정 (모든 값은 관측 기반 "가설"이며 확정 공식이 아님)
 strategy_version: "V16-H2"     # H2: 회복모드 중심가격을 전일 종가로 변경 (2026-12-08 시세 검증 결과)     # 변경 시 반드시 버전을 올릴 것 (VALIDATION 시트에 버전별 기록)
 symbol: SOXL
-account_type: PAPER            # REFERENCE | PAPER | LIVE  (계좌 혼용 금지)
+account_type: LIVE             # REFERENCE | PAPER | LIVE  (계좌 혼용 금지). 2026-12-09 실전 전환
 
 # 운용 모드: 자동 전환 기준이 규명되지 않았으므로 기본은 수동 지정
 mode:
