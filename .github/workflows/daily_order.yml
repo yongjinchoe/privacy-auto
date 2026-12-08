@@ -1,0 +1,57 @@
+name: daily_order
+# 예약주문 제출. 기본은 DRY_RUN. 실주문은 아래 조건을 모두 만족할 때만:
+#   repo 변수 LIVE_ENABLED=true, risk.yaml dry_run=false & live_enabled=true & order_window_verified=true,
+#   state/LIVE_APPROVED 파일 존재, meritz_endpoints.yaml verified=true, 주문 가능 시간대 내 실행.
+# 예약 실행이 지연되어 허용 시간대를 벗어나면 자동 제출하지 않는다.
+on:
+  schedule:
+    - cron: "45 3 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run | live"
+        default: "dry-run"
+concurrency:
+  group: privacy-auto-state
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  order:
+    # 예약 실행은 repo 변수 AUTOMATION_ENABLED=true 일 때만 (수동 실행은 항상 가능)
+    if: github.event_name == 'workflow_dispatch' || vars.AUTOMATION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: submit
+        env:
+          MERITZ_APP_KEY: ${{ secrets.MERITZ_APP_KEY }}
+          MERITZ_APP_SECRET: ${{ secrets.MERITZ_APP_SECRET }}
+          MERITZ_MAC_ADDRESS: ${{ secrets.MERITZ_MAC_ADDRESS }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ "${{ vars.LIVE_ENABLED }}" = "true" ] && [ "${{ github.event.inputs.mode || 'dry-run' }}" = "live" ]; then
+            python -m src.main live --confirm I-APPROVE-LIVE-ORDERS
+          else
+            echo "DRY_RUN (실주문 비활성)"
+          fi
+      - name: persist state
+        if: always()
+        run: |
+          git config user.name "privacy-auto-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/ out/ 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "state: order $(date -u +%F)" && git push || true
+      - name: notify failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -c "from src.notification.telegram import send; send('[PRIVACY AUTO] daily_order 실패 → 자동매매 점검 필요')"

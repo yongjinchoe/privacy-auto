@@ -1,0 +1,18 @@
+# 안전장치 설정. 기본값은 가장 보수적.
+dry_run: true                  # 기본 DRY_RUN. false 로 바꾸려면 live_enabled + 승인 파일 필요
+live_enabled: false            # 실계좌 주문 기능 (기본 비활성)
+live_approval_file: state/LIVE_APPROVED   # 사용자가 직접 생성해야 하는 승인 파일 (내용: 승인일자 및 서명)
+kill_switch_file: state/KILL_SWITCH       # 존재하면 모든 주문 중단
+allowed_symbols: [SOXL]
+max_daily_buy_usd: "500"
+max_single_order_usd: "500"
+max_order_qty: 200
+min_cash_reserve_usd: "0"
+max_holding_qty: 2000
+max_price_deviation_pct: "0.25"   # 기준가 대비 주문가 괴리 한도 (이상치 차단)
+max_quote_age_minutes: 1440       # 시세 데이터 최대 허용 경과 시간 (전일 종가 기준)
+order_type: LIMIT_VWAP            # 다른 주문유형으로 대체 금지
+allow_order_type_fallback: false  # 반드시 false
+# 예약주문 제출 허용 시간대(한국시간). 메리츠 해외 예약주문 접수 가능 시간은 공식 확인 전이므로 보수적으로 설정.
+order_window_kst: ["09:00", "17:00"]
+order_window_verified: false

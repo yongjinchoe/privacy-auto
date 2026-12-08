@@ -1,0 +1,57 @@
+# PRIVACY AUTO 전략 설정 (모든 값은 관측 기반 "가설"이며 확정 공식이 아님)
+strategy_version: "V16-H1"     # 변경 시 반드시 버전을 올릴 것 (VALIDATION 시트에 버전별 기록)
+symbol: SOXL
+account_type: PAPER            # REFERENCE | PAPER | LIVE  (계좌 혼용 금지)
+
+# 운용 모드: 자동 전환 기준이 규명되지 않았으므로 기본은 수동 지정
+mode:
+  selection: MANUAL            # MANUAL | SUGGEST(추천만 표시) | AUTO(미검증, 비권장)
+  manual_mode: RECOVERY        # NORMAL | LOW_CASH | DEPLETED | RECOVERY
+  # SUGGEST/AUTO 판단용 임시 기준 (미검증)
+  low_cash_ratio: 1.0          # 가용현금 < daily_buy_budget * ratio 이면 LOW_CASH
+  recovery_cash_min: 1         # 1주도 못 사면 DEPLETED, 그 외 보유 손실 구간이면 RECOVERY 후보
+
+capital:
+  principal_usd: "10000"       # 투자원금 기준 (REFERENCE 2025 관측값). LIVE는 실제 계좌 값으로 변경
+  fee_rate: "0"                # 매매수수료율 (REFERENCE 관측상 0에 가까움. LIVE는 실제 수수료 확인 후 입력)
+  sell_reg_fee_rate: "0"       # SEC fee 등
+  cash_buffer_usd: "2"         # 주문가능금액 여유분
+
+normal:
+  daily_buy_budget_ratio: "0.1725"   # principal * ratio = 1725 USD (2025 관측, 동일 데이터로 도출 → 독립검증 아님)
+  reference_price: PREV_CLOSE        # PREV_CLOSE | LAST_FILL | WEIGHTED
+  weighted_close_weight: "0.5"
+  buy_outer_pct: "-0.009"
+  buy_inner_pct: "-0.004"
+  sell_inner_pct: "0.004"
+  sell_outer_pct: "0.009"
+  sell_target_pct: "0.02"
+  # 매도 수량 가설: 전일 매수수량을 내부/외부 매도에 분할, 나머지 일부를 목표 매도
+  sell_qty_model: PREV_BUY_SPLIT     # PREV_BUY_SPLIT | HOLDING_RATIO
+  sell_target_holding_ratio: "0.09"
+
+recovery:
+  center_price: LAST_FILL      # LAST_FILL | PREV_CLOSE | WEIGHTED  (12/8 관측: 전일 체결가 대칭)
+  weighted_close_weight: "0.5"
+  buy_spread_pct: "0.038"      # 중심가 대비 매수 할인 (12/8 관측 약 3.8%)
+  sell_spread_pct: "0.038"     # 중심가 대비 하단 매도 할증
+  spread_model: FIXED          # FIXED | ATR  (ATR은 시세 데이터 필요)
+  atr_multiplier: "0.5"
+  buy_qty_model: FIXED_BUDGET  # FIXED_BUDGET | CASH_RATIO | PREV_SELL_PROCEEDS
+  buy_budget_usd: "180"        # 최근 매수 주문금액 평균 약 180 USD (REFERENCE 관측)
+  buy_cash_ratio: "0.5"
+  qty_rounding: FLOOR          # FLOOR | CEIL | ROUND
+  lower_sell_qty_model: LAST_BUY_FILL   # LAST_BUY_FILL | HOLDING_RATIO | FIXED
+  lower_sell_holding_ratio: "0.04"
+  lower_sell_fixed_qty: 4
+  middle_sell_qty_model: CARRY  # CARRY(전일 수량 유지, 수동 조정) | HOLDING_RATIO
+  middle_sell_holding_ratio: "0.05"
+  upper_sell_qty_model: CARRY   # 실제 계좌에 11주 고정 적용 금지 → 초기값은 계좌별로 설정
+  upper_decay_factor: "0.999"
+  upper_weekday_rule: MON_HOLD_TUE_DOUBLE  # DAILY | MON_HOLD_TUE_DOUBLE
+  middle_decay_model: RATIO_OF_UPPER       # RATIO_OF_UPPER | LINEAR | RECENT_AVG
+  middle_upper_ratio: "0.786"
+  middle_linear_decay: "0.12"
+
+depleted:
+  keep_sell_orders: true

@@ -1,0 +1,34 @@
+# 메리츠 Open API 엔드포인트 설정
+# 확인됨(2026-12-08, 공식 공통규격 페이지): base_url, /oauth2/token, /oauth2/revoke, 헤더(authorization, mac_address),
+#   유량제한 10건/초, 오류는 HTTP 500 + rsp_cd 로 판단, 해외 주문·잔고 거래소코드 0537 / 시세 OQ
+# 미확인(UNVERIFIED): 해외주식 개별 API 경로와 필드명·코드값. 공식 명세(JSON/Excel)를 내려받아
+#   scripts/verify_meritz_spec.py 로 검증 후 verified: true 로 변경해야 실주문 경로가 열림.
+base_url: "https://openapi.imeritz.com:9443"
+token_path: "/oauth2/token"
+revoke_path: "/oauth2/revoke"
+order_exchange_code: "0537"
+quote_exchange_code: "OQ"
+rate_limit_per_sec: 8
+verified: false
+endpoints:
+  overseas_buy: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_sell: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_modify: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_cancel: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_orderable: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_reserve_buy: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_reserve_sell: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_reserve_cancel: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_reserve_list: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_balance: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_fx_balance: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_executions: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_today_executions: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_quote: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_daily_chart: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+  overseas_minute_chart: {path: "UNVERIFIED", tr: "UNVERIFIED"}
+# 사용자 제공 후보값 (미검증): 일반 LIMIT VWAP oder_cls_code=35, 예약 LIMIT VWAP rsev_aspr_tpcd=8, oder_cond_cls_code=0
+order_codes:
+  limit_vwap: {field: "oder_cls_code", value: "35", verified: false}
+  reserve_limit_vwap: {field: "rsev_aspr_tpcd", value: "8", verified: false}
+  order_condition: {field: "oder_cond_cls_code", value: "0", verified: false}

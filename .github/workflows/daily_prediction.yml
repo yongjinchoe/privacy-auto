@@ -1,0 +1,45 @@
+name: daily_prediction
+# 한국시간 12:30 전후 (UTC 03:30, 월~금) : 시세 수집 → 당일 주문 산출(append-only 저장) → 가설 검증 리포트
+on:
+  schedule:
+    - cron: "30 3 * * 1-5"
+  workflow_dispatch:
+concurrency:
+  group: privacy-auto-state
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  predict:
+    # 예약 실행은 repo 변수 AUTOMATION_ENABLED=true 일 때만 (수동 실행은 항상 가능)
+    if: github.event_name == 'workflow_dispatch' || vars.AUTOMATION_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: predict (PAPER / dry)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: python -m src.main dry-run --account ${{ vars.ACCOUNT_TYPE || 'PAPER' }}
+      - name: hypothesis report (market-data candidates enabled when cache exists)
+        run: python -m src.main optimize > out/optimize_$(date -u +%F).txt || true
+      - name: persist state
+        if: always()
+        run: |
+          mkdir -p out
+          git config user.name "privacy-auto-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/ data/market/ out/ 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "state: predict $(date -u +%F)" && git push || true
+      - name: notify failure
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -c "from src.notification.telegram import send; send('[PRIVACY AUTO] daily_prediction 실패')"

@@ -1,0 +1,39 @@
+name: analysis
+# 수동 실행: SOXL 시세 수집 → 가설 검증(전일종가·ATR 후보 포함) → 백테스트. 주문 기능 없음.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "백테스트 시작일"
+        default: "2015-01-01"
+concurrency:
+  group: privacy-auto-state
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: fetch market data
+        run: python -c "from src.data.market_data import fetch_daily; df=fetch_daily(); print(len(df), df.index[0], df.index[-1])"
+      - name: minute VWAP (최근 구간만 제공)
+        run: |
+          mkdir -p out
+          python -c "from src.data.market_data import fetch_intraday_vwap as f; s=f(period='8d'); print(s); s.to_csv('data/market/SOXL_vwap_1m_recent.csv')" || echo "분봉 수집 실패"
+      - name: hypothesis validation
+        run: python -m src.main optimize | tee out/optimize_market.txt
+      - name: backtest
+        run: python -m src.main backtest --start ${{ github.event.inputs.start || '2015-01-01' }} --offline | tee out/backtest.txt
+      - name: persist results
+        if: always()
+        run: |
+          git config user.name "privacy-auto-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/market/ out/ 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "analysis: $(date -u +%F)" && git push)

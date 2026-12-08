@@ -1,0 +1,9 @@
+.env
+*.pem
+*service_account*.json
+__pycache__/
+.pytest_cache/
+*.pyc
+state/*.tmp
+state/LIVE_APPROVED
+docs/meritz_api_spec.json

@@ -1,0 +1,10 @@
+pandas>=2.1
+numpy>=1.26
+scipy>=1.11
+pyyaml>=6.0
+requests>=2.31
+yfinance>=0.2.40
+pytest>=8.0
+# Google Sheets (선택)
+google-auth>=2.29
+google-api-python-client>=2.120

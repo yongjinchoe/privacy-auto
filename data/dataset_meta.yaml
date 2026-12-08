@@ -1,0 +1,5 @@
+# 관측 데이터 범위. 새 체결내역을 추가하면 executions_known_through 를 갱신할 것.
+# (체결 기록이 없는 날 = 미체결 로 해석하는 것은 이 날짜까지만 유효)
+REFERENCE:
+  executions_known_through: "2026-12-07"
+  orders_known_through: "2026-12-08"

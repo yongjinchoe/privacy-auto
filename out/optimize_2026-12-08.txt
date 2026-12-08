@@ -1,0 +1,44 @@
+시장데이터 기반 후보: 미검증 (data/market/SOXL_daily.csv 없음)
+=== leg별 후보 비교 (11/12~12/08, walk-forward 적합) ===
+BUY          PRICE n=13 MAPE=1.434% 정확일치=7.7%  B1_체결가-3.8%(고정)
+BUY          PRICE n=13 MAPE=1.644% 정확일치=0.0%  B2_체결가×(1-과거중앙스프레드)
+BUY          PRICE n=13 MAPE=1.825% 정확일치=0.0%  B3_체결가×(1-직전일스프레드)
+SELL_LOWER   PRICE n=15 MAPE=4.795% 정확일치=0.0%  L1_체결가+3.8%(고정)
+SELL_LOWER   PRICE n=15 MAPE=5.427% 정확일치=0.0%  L2_체결가×(1+과거중앙스프레드)
+SELL_LOWER   PRICE n=15 MAPE=7.287% 정확일치=0.0%  L3_체결가×(1+직전일스프레드)
+SELL_UPPER   PRICE n=18 MAPE=0.332% 정확일치=16.7%  U0_직전가유지(무변화)
+SELL_UPPER   PRICE n=18 MAPE=0.27% 정확일치=22.2%  U1_직전×0.999(매일)
+SELL_UPPER   PRICE n=18 MAPE=0.237% 정확일치=55.6%  U2_직전×0.999^n(월유지·화2회)
+SELL_UPPER   PRICE n=18 MAPE=0.27% 정확일치=22.2%  U3_직전×0.999^(거래일수)
+SELL_MIDDLE  PRICE n=18 MAPE=1.17% 정확일치=0.0%  M0_직전가유지(무변화)
+SELL_MIDDLE  PRICE n=18 MAPE=1.79% 정확일치=11.1%  M1_직전-최근3일평균하락폭
+SELL_MIDDLE  PRICE n=18 MAPE=1.092% 정확일치=16.7%  M2_상단예측×직전(중단/상단)비율
+SELL_MIDDLE  PRICE n=18 MAPE=1.43% 정확일치=0.0%  M3_상단예측×0.79(고정비율)
+BUY          QTY   n=13 정확일치=53.8%  Q1_180달러/가격 내림, 현금상한
+BUY          QTY   n=13 정확일치=61.5%  Q2_180달러/가격 반올림, 현금상한
+BUY          QTY   n=13 정확일치=38.5%  Q3_과거중앙주문금액/가격 내림, 현금상한
+BUY          QTY   n=13 정확일치=61.5%  Q4_과거중앙주문금액/가격 반올림, 현금상한
+BUY          QTY   n=13 정확일치=15.4%  Q5_잔금50%/가격 내림
+BUY          QTY   n=13 정확일치=69.2%  Q6_직전매도대금/가격 내림, 현금상한
+SELL_LOWER   QTY   n=15 정확일치=20.0%  LQ1_직전매수체결수량
+SELL_LOWER   QTY   n=15 정확일치=13.3%  LQ2_보유량×4% 반올림
+SELL_LOWER   QTY   n=15 정확일치=60.0%  LQ3_직전하단수량유지
+SELL_LOWER   QTY   n=15 정확일치=33.3%  LQ4_직전체결수량(매수·매도무관)
+SELL_MIDDLE  QTY   n=18 정확일치=66.7%  MQ1_직전수량유지
+SELL_MIDDLE  QTY   n=18 정확일치=5.6%  MQ2_보유량×5% 내림
+SELL_UPPER   QTY   n=18 정확일치=100.0%  UQ1_직전수량유지
+
+=== 전체 주문세트 walk-forward: 전체 구간 ===
+V16-H1(설정 기본값, 사전고정) {'model': 'V16-H1', 'days': 18, 'legs_compared': 64, 'price_mape_pct': 1.985, 'qty_exact_pct': 62.5, 'direction_pct': 100.0, 'legset_pct': 88.9} {'price_mape_pct': '미충족', 'qty_exact_pct': '미충족', 'direction_pct': '충족'}
+WF-SELECT(과거성과로 leg별 후보 자동선택) {'model': 'WF-SELECT', 'days': 18, 'legs_compared': 64, 'price_mape_pct': 2.422, 'qty_exact_pct': 70.3, 'direction_pct': 100.0, 'legset_pct': 88.9} {'price_mape_pct': '미충족', 'qty_exact_pct': '미충족', 'direction_pct': '충족'}
+IN-SAMPLE-BEST(전체기간 최적, 사후적합·참고용) {'model': 'IN-SAMPLE', 'days': 18, 'legs_compared': 64, 'price_mape_pct': 1.789, 'qty_exact_pct': 75.0, 'direction_pct': 100.0, 'legset_pct': 83.3} {'price_mape_pct': '미충족', 'qty_exact_pct': '미충족', 'direction_pct': '충족'}
+
+=== 전체 주문세트 walk-forward: 회복 구간 ===
+V16-H1[회복구간 11/24~] {'model': 'V16-H1(설정 기본값, 사전고정)', 'days': 10, 'legs_compared': 39, 'price_mape_pct': 0.644, 'qty_exact_pct': 64.1, 'direction_pct': 100.0, 'legset_pct': 100.0} {'price_mape_pct': '미충족', 'qty_exact_pct': '미충족', 'direction_pct': '충족'}
+WF-SELECT[회복구간 11/24~] {'model': 'WF-SELECT(과거성과로 leg별 후보 자동선택)', 'days': 10, 'legs_compared': 39, 'price_mape_pct': 1.563, 'qty_exact_pct': 71.8, 'direction_pct': 100.0, 'legset_pct': 100.0} {'price_mape_pct': '미충족', 'qty_exact_pct': '미충족', 'direction_pct': '충족'}
+IN-SAMPLE-BEST[회복구간 11/24~] {'model': 'IN-SAMPLE-BEST(전체기간 최적, 사후적합·참고용)', 'days': 10, 'legs_compared': 39, 'price_mape_pct': 0.652, 'qty_exact_pct': 76.9, 'direction_pct': 100.0, 'legset_pct': 100.0} {'price_mape_pct': '미충족', 'qty_exact_pct': '미충족', 'direction_pct': '충족'}
+
+=== NORMAL(2025) 수량 공식 (동일 데이터 적합) ===
+{'day': datetime.date(2025, 8, 6), 'pred': (35, 35), 'actual': (35, 35), 'match': True}
+{'day': datetime.date(2025, 8, 7), 'pred': (36, 37), 'actual': (36, 37), 'match': True}
+{'day': datetime.date(2025, 8, 8), 'pred': (34, 35), 'actual': (34, 35), 'match': True}
