@@ -185,3 +185,19 @@ in-sample 일치는 격자를 넓히면 올라가지만 빠진 날을 맞히지 
 
 ### 10-6. 남은 단계 (사용자 인증 필요)
 메리츠 App Key 발급과 명세 검증, 조회 API 실호출, GitHub Actions 에서 인증 가능한지 확인, 텔레그램·시트 Secrets 등록, 예약 실행 켜기(`AUTOMATION_ENABLED=true`), 소액 실주문 테스트 준비. 순서는 `docs/USER_CHECKLIST.md` 를 따르면 됩니다.
+
+
+## 11. 추가: 메리츠 공식 명세 검증 (2026-12-08 밤)
+
+GitHub Actions(`meritz_check`)에서 공식 명세 JSON·Excel 을 직접 내려받아 `docs/meritz_spec/` 에 저장하고, 해외주식 부분을 `docs/meritz_overseas_spec.md` 로 발췌했습니다.
+
+- **Limit VWAP 공식 확인**: 일반 주문 `oder_cls_code="35"`, 예약 주문 `rsev_aspr_tpcd="8"`, VWAP 계열 `oder_cond_cls_code="0"`. 사용자 조사값과 일치합니다.
+- 예약주문 필드: `oder_rsev_cls_code`(1 일반예약), `oder_rsev_hour_clcd`(0 장개시 발주 등), `oder_sta_date`/`oder_fin_date`. 응답 `oder_rsev_mst_no` 가 예약번호입니다.
+- 조회 API 는 GET + 쿼리스트링, 주문은 POST + JSON 입니다. 성공코드는 주문 0001, 조회 5766(완료)/5762(연속)/5820(자료없음)입니다. TR 헤더는 없습니다. → 클라이언트를 전면 수정했습니다.
+- 경고 응답(`warn_cls_code` 1·3)은 자동 재확인하지 않고 중단합니다(착오매매 경고 우회 금지).
+- 주문가능금액 `oder_crnc_oder_able_camt`(USD), 보유 `rmnd_dqty`(소수 문자열)·`avrg_unpr`, 외화예수금 `frcr_amt` 를 사용합니다.
+
+아직 막혀 있는 실주문 조건은 세 가지입니다.
+1. **SOXL 거래소 코드**: SOXL 은 NYSE Arca 상장인데 명세 예시에는 나스닥/뉴욕/아멕스만 있습니다. 조회 점검이 시세 조회로 확인합니다.
+2. **예약일 기준**: `oder_sta_date` 가 미국 현지일인지 한국일인지 명세에 없습니다. 메리츠 문의 대상입니다.
+3. **예약주문 접수 가능 시간**: 명세에 없습니다. `/reference/v1/overseas/market-hours` 로 장 시각만 조회됩니다.

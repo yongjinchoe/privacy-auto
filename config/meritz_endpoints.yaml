@@ -1,34 +1,43 @@
-# 메리츠 Open API 엔드포인트 설정
-# 확인됨(2026-12-08, 공식 공통규격 페이지): base_url, /oauth2/token, /oauth2/revoke, 헤더(authorization, mac_address),
-#   유량제한 10건/초, 오류는 HTTP 500 + rsp_cd 로 판단, 해외 주문·잔고 거래소코드 0537 / 시세 OQ
-# 미확인(UNVERIFIED): 해외주식 개별 API 경로와 필드명·코드값. 공식 명세(JSON/Excel)를 내려받아
-#   scripts/verify_meritz_spec.py 로 검증 후 verified: true 로 변경해야 실주문 경로가 열림.
+# 메리츠 Open API 엔드포인트 — 공식 명세 JSON(docs/meritz_spec/api_spec.json, 2026-12-08 다운로드)으로 검증
+# 헤더: authorization(Bearer), mac_address(12자리), content-type(POST). TR 코드 헤더는 명세에 없음.
+# 오류는 HTTP 500 + rsp_cd. 성공코드: 주문 "0001", 조회 "5766"(완료)/"5762"(연속)/"5820"(자료없음)
 base_url: "https://openapi.imeritz.com:9443"
 token_path: "/oauth2/token"
 revoke_path: "/oauth2/revoke"
-order_exchange_code: "0537"
-quote_exchange_code: "OQ"
 rate_limit_per_sec: 8
-verified: false
+verified: true                 # 경로·메서드·필드명은 공식 명세로 검증됨
+spec_date: "2026-12-08"
+# SOXL 상장 거래소(NYSE Arca) 코드는 명세 목록(나스닥 0537/OQ, 뉴욕 0321/NY, 아멕스 0066/AX)에 Arca 가 따로 없어 미확정.
+# 조회 점검(scripts/meritz_readonly_check.py)이 시세 조회로 자동 확인한 뒤 exchange_verified 를 true 로 바꾼다.
+symbol: SOXL
+order_exchange_code: "0066"     # ovrs_exch_vndr_idno (주문·예약용)
+quote_exchange_code: "AX"       # mrkt_cls_code (시세용)
+exchange_verified: false
 endpoints:
-  overseas_buy: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_sell: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_modify: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_cancel: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_orderable: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_reserve_buy: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_reserve_sell: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_reserve_cancel: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_reserve_list: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_balance: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_fx_balance: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_executions: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_today_executions: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_quote: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_daily_chart: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-  overseas_minute_chart: {path: "UNVERIFIED", tr: "UNVERIFIED"}
-# 사용자 제공 후보값 (미검증): 일반 LIMIT VWAP oder_cls_code=35, 예약 LIMIT VWAP rsev_aspr_tpcd=8, oder_cond_cls_code=0
+  overseas_buy:            {method: POST, path: "/trading/v1/overseas/orders/buy", ok: ["0001"]}
+  overseas_sell:           {method: POST, path: "/trading/v1/overseas/orders/sell", ok: ["0001"]}
+  overseas_modify:         {method: POST, path: "/trading/v1/overseas/orders/modify", ok: ["0001"]}
+  overseas_cancel:         {method: POST, path: "/trading/v1/overseas/orders/cancel", ok: ["0001"]}
+  overseas_orderable:      {method: GET,  path: "/trading/v1/overseas/orders/estimate", ok: ["5766", "5820"]}
+  overseas_today_orders:   {method: GET,  path: "/trading/v1/overseas/orders/today", ok: ["5766", "5762", "5820"]}
+  overseas_order_history:  {method: GET,  path: "/trading/v1/overseas/orders/history", ok: ["5766", "5762", "5820"]}
+  overseas_reserve_buy:    {method: POST, path: "/trading/v1/overseas/reserved-orders/buy", ok: null}   # 성공코드 명세 미기재 → data.oder_rsev_mst_no 로 판정
+  overseas_reserve_sell:   {method: POST, path: "/trading/v1/overseas/reserved-orders/sell", ok: null}
+  overseas_reserve_cancel: {method: POST, path: "/trading/v1/overseas/reserved-orders/cancel", ok: null}
+  overseas_reserve_list:   {method: GET,  path: "/trading/v1/overseas/reserved-orders", ok: ["5766", "5762", "5820"]}
+  overseas_holdings:       {method: GET,  path: "/accounts/v1/me/overseas/holdings", ok: ["5766", "5762", "5820"]}
+  overseas_currencies:     {method: GET,  path: "/accounts/v1/me/overseas/currencies", ok: ["5766", "5820"]}
+  overseas_quote:          {method: GET,  path: "/market/v1/overseas/prices", ok: ["5766", "5820", "0000"]}
+  overseas_daily_chart:    {method: GET,  path: "/market/v1/overseas/candles/days", ok: ["5766", "5762", "5820"]}
+  overseas_minute_chart:   {method: GET,  path: "/market/v1/overseas/candles/minutes", ok: ["5766", "5762", "5820"]}
+  overseas_exchanges:      {method: GET,  path: "/reference/v1/overseas/exchanges", ok: ["5766", "5762", "5820"]}
+  overseas_market_hours:   {method: GET,  path: "/reference/v1/overseas/market-hours", ok: ["5766", "5820"]}
 order_codes:
-  limit_vwap: {field: "oder_cls_code", value: "35", verified: false}
-  reserve_limit_vwap: {field: "rsev_aspr_tpcd", value: "8", verified: false}
-  order_condition: {field: "oder_cond_cls_code", value: "0", verified: false}
+  limit_vwap:         {field: "oder_cls_code", value: "35", verified: true}     # 일반 주문 Limit VWAP
+  reserve_limit_vwap: {field: "rsev_aspr_tpcd", value: "8", verified: true}     # 예약 주문 Limit VWAP
+  order_condition:    {field: "oder_cond_cls_code", value: "0", verified: true} # VWAP/TWAP 계열은 0
+reservation:
+  oder_rsev_cls_code: "1"       # 1 일반예약 (2 기간잔량, 3 기간예약, 4 특정일주문)
+  oder_rsev_hour_clcd: "0"      # 0 장개시 발주 (1 장마감10분전, 2 장마감30분전, 3 장개시30분후)
+  date_basis: "US_TRADE_DATE"   # oder_sta_date/oder_fin_date 기준일(현지/한국) 미확인 → 메리츠 답변으로 확정
+  date_basis_verified: false

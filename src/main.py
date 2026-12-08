@@ -62,6 +62,13 @@ def load_account(account_type: str, store: StateStore, asof: date | None = None)
         if base.asof == asof:
             st = base
         return st
+    if account_type == "LIVE":
+        # 실계좌는 항상 증권사 조회값 사용 (조회 실패 시 예외 → 주문 중단)
+        from src.broker.meritz_api import MeritzAPI
+        api = MeritzAPI()
+        b = api.get_balance()
+        cash = api.get_orderable_cash()
+        return AccountState("LIVE", cash, int(b["qty"]), b["avg_price"], date.today(), "CONFIRMED")
     data = store.read(f"account_{account_type}")
     if data is None:
         raise MissingDataError(f"{account_type} 계좌 상태 없음 → state/account_{account_type}.json 초기화 필요 "

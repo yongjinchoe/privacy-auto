@@ -8,7 +8,8 @@
 
 안녕하세요. Open API 로 미국 주식(SOXL) 예약주문을 자동화하려고 합니다. 아래 사항을 확인 부탁드립니다.
 
-1. 해외주식 매수/매도 주문 API 와 예약주문 API 에서 LIMIT VWAP(지정가 VWAP) 주문이 지원되나요? 지원된다면 주문구분 필드명과 코드값을 알려주세요. (예: oder_cls_code=35, 예약 rsev_aspr_tpcd=8, oder_cond_cls_code=0 이 맞는지)
+1. SOXL(NYSE Arca 상장)을 주문할 때 ovrs_exch_vndr_idno 와 시세 조회 mrkt_cls_code 에 어떤 값을 넣어야 하나요? (0066/AX 인지)
+1-1. 예약주문(rsev_aspr_tpcd=8, Limit VWAP)의 oder_sta_date·oder_fin_date 는 미국 현지 날짜인가요, 한국 날짜인가요?
 2. LIMIT VWAP 체결가의 VWAP 은 어떤 구간으로 계산되나요? (주문 접수 이후 ~ 장마감 / 정규장 전체 / 프리·애프터마켓 포함 여부)
 3. LIMIT VWAP 주문의 최소 수량 제한이 있나요? 1~4주 소량 주문도 가능한가요?
 4. 해외주식 예약주문을 API 로 접수할 수 있는 시간대(한국시간)와, 서머타임 적용 시 변동 여부를 알려주세요.

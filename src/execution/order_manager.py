@@ -57,7 +57,8 @@ class OrderManager:
                                             "증권사에 동일 주문 존재"))
                 continue
             order = BrokerOrder(client_key=key, symbol="SOXL", side=intent.side, price=intent.price,
-                                qty=intent.qty, order_type="LIMIT_VWAP", reserved=True)
+                                qty=intent.qty, order_type="LIMIT_VWAP", reserved=True,
+                                raw={"trade_date": trade_date.isoformat()})
             # 미확정 상태를 먼저 기록 (크래시 후 재실행 시 중복 방지)
             self._mark(key, {"no": None, "status": "SUBMITTING"})
             try:
