@@ -1,0 +1,118 @@
+"""대시보드용 CSV 생성 → out/dashboard/*.csv (daily_pipeline 매 단계 후 실행, 매일 대시보드 갱신에 사용).
+
+accounts.csv  LIVE(state/live_snapshot.json, 08:30 조회) · REFERENCE · PAPER, 최신 종가로 평가
+prices.csv    SOXL 일봉(2026-09 이후) + REFERENCE 관측 주문가
+orders.csv    최근 10 거래일 산출 주문 (LIVE/PAPER) + LIVE 제출 상태
+status.csv    운영 상태
+validation/leg_models/backtest.csv 는 분석 실행 시 갱신되는 고정 파일 (여기서 건드리지 않음)
+"""
+from __future__ import annotations
+
+import csv
+import json
+import sys
+from collections import defaultdict
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+OUT = ROOT / "out" / "dashboard"
+
+
+def _read(p, default=None):
+    p = ROOT / p
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else default
+
+
+def _write(name, header, rows):
+    OUT.mkdir(parents=True, exist_ok=True)
+    with open(OUT / name, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(header)
+        w.writerows(rows)
+
+
+def main():
+    import yaml
+    daily = list(csv.DictReader(open(ROOT / "data/market/SOXL_daily.csv", encoding="utf-8")))
+    last = daily[-1]
+    px = round(float(last["close"]), 2)
+
+    def acct_row(name, asof, cash, qty, avg, note):
+        cash, avg = float(cash), (float(avg) if avg else None)
+        eq = round(cash + qty * px, 2)
+        pnl = round((px - avg) / avg * 100, 2) if avg else ""
+        return [name, asof, round(cash, 2), qty, avg or "", px, eq, pnl, note]
+
+    rows = []
+    snap = _read("state/live_snapshot.json")
+    if snap:
+        rows.append(acct_row("LIVE", snap["asof_kst"][:10], snap["orderable_usd"], int(snap["qty"]), snap["avg_price"],
+                             f"메리츠 조회 {snap['asof_kst'][11:16]} KST, 종가 {last['date']} 평가"))
+    else:
+        rows.append(acct_row("LIVE", "2026-12-08", "2401.01", 241, "63.6121", "메리츠 조회(12/08 점검), 아직 일일 조회 전"))
+    bal = [b for b in csv.DictReader(open(ROOT / "data/historical_balances.csv", encoding="utf-8"))
+           if b["account"] == "REFERENCE" and b["status"] == "CONFIRMED"]
+    b = max(bal, key=lambda r: r["asof_kst_date"])
+    rows.append(acct_row("REFERENCE", b["asof_kst_date"], b["cash"], int(b["qty"]), b["avg_price"], "PRIVACY 원본 최근 확인잔고"))
+    pa = _read("state/account_PAPER.json")
+    if pa:
+        rows.append(acct_row("PAPER", pa["asof"], pa["cash"], int(pa["qty"]), pa.get("avg_price"), "모의(보수적 체결 가정)"))
+    _write("accounts.csv", ["account", "asof", "cash_usd", "qty", "avg_price", "last_price", "equity_usd",
+                            "unrealized_pct", "note"], rows)
+
+    od = defaultdict(dict)
+    legmap = {"BUY": "buy", "BUY_OUTER": "buy", "BUY_INNER": "buy", "SELL_LOWER": "sell_lower", "SELL_MIDDLE": "sell_middle"}
+    for r in csv.DictReader(open(ROOT / "data/historical_orders.csv", encoding="utf-8")):
+        k = legmap.get(r["leg"])
+        if r["account"] == "REFERENCE" and k and k not in od[r["us_trade_date"]]:
+            od[r["us_trade_date"]][k] = r["price"]
+    _write("prices.csv", ["date", "close", "high", "low", "buy_order", "sell_lower_order", "sell_middle_order"],
+           [[p["date"], round(float(p["close"]), 2), round(float(p["high"]), 2), round(float(p["low"]), 2),
+             od.get(p["date"], {}).get("buy", ""), od.get(p["date"], {}).get("sell_lower", ""),
+             od.get(p["date"], {}).get("sell_middle", "")] for p in daily if p["date"] >= "2026-09-01"])
+
+    from src.execution.order_manager import client_key
+    from src.strategy.base import OrderIntent
+    from src.core.money import D
+    sub = _read("state/submitted_LIVE.json", {}) or {}
+    preds = {}
+    p = ROOT / "state/predictions.jsonl"
+    if p.exists():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            d = json.loads(line)["data"]
+            preds[(d["trade_date"], d["account"])] = d
+    days = sorted({k[0] for k in preds})[-10:]
+    orows = []
+    for (td, acct), d in sorted(preds.items(), reverse=True):
+        if td not in days or acct not in ("LIVE", "PAPER"):
+            continue
+        for o in d["orders"]:
+            st = "모의" if acct == "PAPER" else "산출"
+            if acct == "LIVE":
+                it = OrderIntent(**{k: (D(v) if k == "price" else v) for k, v in o.items() if k != "amount"})
+                s = sub.get(client_key(date.fromisoformat(td), "LIVE", it))
+                st = {"ACCEPTED": "접수", "REJECTED": "거절", "ERROR": "오류", "UNKNOWN": "접수불명",
+                      "SUBMITTING": "접수불명"}.get((s or {}).get("status"), (s or {}).get("status") or "미제출")
+            orows.append([f"{td}|{acct}|{o['leg']}", td, acct, d["mode"], o["side"], o["leg"], o["price"], o["qty"],
+                          o.get("amount", ""), st])
+    _write("orders.csv", ["id", "trade_date", "account", "mode", "side", "leg", "price", "qty", "amount", "status"], orows)
+
+    risk = yaml.safe_load(open(ROOT / "config/risk.yaml", encoding="utf-8"))
+    auto = yaml.safe_load(open(ROOT / "config/automation.yaml", encoding="utf-8"))
+    live_on = (not risk["dry_run"]) and risk["live_enabled"] and (ROOT / risk["live_approval_file"]).exists()
+    kill = (ROOT / risk["kill_switch_file"]).exists()
+    S = [("s1", "실주문(LIVE)", "중단" if kill else ("켜짐" if live_on else "잠금"),
+          "Kill Switch 활성" if kill else "메리츠 LIMIT VWAP 예약주문 자동 제출"),
+         ("s2", "일일 자동실행", "켜짐" if auto.get("enabled") else "꺼짐", "08:30 조회 · 12:30 산출 · 13:00 제출 · 13:30 확인 · 15:30 재점검 · 18:30 예비"),
+         ("s3", "LIVE 잔고 조회", "완료" if snap else "대기", snap["asof_kst"][:16].replace("T", " ") if snap else "첫 08:30 조회 전"),
+         ("s4", "예측 정확도 목표", "미달", "가격 오차 0.97% (목표 0.2%), 수량 일치 62.5% (목표 95%)"),
+         ("s5", "예약 접수 시간", "확인중", "13:00 거절 시 18:30 자동 재제출"),
+         ("s6", "LIVE 상단·중단 매도", "대기", "시작 가격·수량 미설정")]
+    _write("status.csv", ["id", "item", "status", "detail"], S)
+    print("dashboard CSV 생성:", OUT, "종가", last["date"], px, datetime.now(timezone.utc).isoformat())
+
+
+if __name__ == "__main__":
+    main()
