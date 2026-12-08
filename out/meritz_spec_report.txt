@@ -1,0 +1,549 @@
+== 'VWAP' 언급 위치 ==
+/groups[3]/apis[0]/trs[0]/request/body[2]/description → 주문 구분 코드
+"01": 지정가
+"05": 시장가
+"31": LOO (장 개시 지정가)
+"32": LOC (장 마감 지정가)
+"33": MOO (장 개시 시장가)
+"34": MOC (장 마감 시장가)
+"35": Limit VWAP
+"36": Limit TWAP
+"37": VWAP
+"38": TWAP
+/groups[3]/apis[0]/trs[0]/request/body[3]/description → 주문 조건입니다.
+"0": 조건 없음
+"2": 개장 전
+"7": 종가 
+oder_cls_code 가  01 지정가, 05시장가의 경우 0 
+31 LOO, 33 MOO의 경우 2 
+ 32 LOC, 34 MOC의 경우 7 
+35, 36, 37, 38 (VWAP/TWAP계열)은 0
+/groups[3]/apis[1]/trs[0]/request/body[2]/description → 주문 구분 코드
+"01": 지정가
+"05": 시장가
+"31": LOO (장 개시 지정가)
+"32": LOC (장 마감 지정가)
+"33": MOO (장 개시 시장가)
+"34": MOC (장 마감 시장가)
+"35": Limit VWAP
+"36": Limit TWAP
+"37": VWAP
+"38": TWAP
+
+지정가 계열("01" "31" "32" "35" "36")은 ovrs_stck_oder_prc 에 단가를 넣고, 시장가 계열("05" "33" "34" "37" "38")은 0을 넣습니다.
+/groups[3]/apis[1]/trs[0]/request/body[3]/description → 주문 조건입니다.
+"0": 조건 없음
+"2": 개장 전
+"7": 종가
+
+ 지정가·시장가 주문은 넣지 않으셔도 됩니다.
+oder_cls_code 가  01 지정가, 05시장가의 경우 0 
+31 LOO, 33 MOO의 경우 2 
+ 32 LOC, 34 MOC의 경우 7 
+35, 36, 37, 38 (VWAP/TWAP계열)은 0
+/groups[3]/apis[2]/trs[0]/request/body[2]/description → 주문 구분 코드
+"01": 지정가
+"05": 시장가
+"31": LOO (장 개시 지정가)
+"32": LOC (장 마감 지정가)
+"33": MOO (장 개시 시장가)
+"34": MOC (장 마감 시장가)
+"35": Limit VWAP
+"36": Limit TWAP
+"37": VWAP
+"38": TWAP
+
+지정가 계열("01" "31" "32" "35" "36")은 ovrs_stck_oder_prc 에 단가를 넣고, 시장가 계열("05" "33" "34" "37" "38")은 0을 넣습니다.
+/groups[3]/apis[2]/trs[0]/request/body[5]/description → 주문 조건입니다.
+"0": 조건 없음
+"2": 개장 전
+"7": 종가
+
+ 지정가·시장가 주문은 넣지 않으셔도 됩니다.
+oder_cls_code 가  01 지정가, 05시장가의 경우 0 
+31 LOO, 33 MOO의 경우 2 
+ 32 LOC, 34 MOC의 경우 7 
+35, 36, 37, 38 (VWAP/TWAP계열)은 0
+/groups[3]/apis[3]/trs[0]/request/body[2]/description → 원주문의 주문 구분 코드를 그대로 넣습니다.
+"01": 지정가
+"05": 시장가
+"31": LOO
+"32": LOC
+"33": MOO
+"34": MOC
+"35": Limit VWAP
+"36": Limit TWAP
+"37": VWAP
+"38": TWAP
+/groups[3]/apis[5]/trs[0]/response/body[8]/description → 호가 유형입니다.
+"1": 시장가
+"2": 지정가
+"4": LOO
+"5": LOC
+"6": MOO
+"7": MOC
+"8": Limit VWAP
+"9": Limit TWAP
+"A": VWAP
+"B": TWAP
+/groups[3]/apis[6]/trs[0]/request/body[2]/description → 예약 주문의 호가 유형입니다.
+"1": 지정가
+"2": 시장가
+"4": LOO(장개시 지정가)
+"5": LOC(장마감 지정가)
+"6": MOO(장개시 시장가)
+"7": MOC(장마감 시장가)
+"8": Limit VWAP
+"9": Limit TWAP
+"A": VWAP
+"B": TWAP
+/groups[3]/apis[7]/trs[0]/request/body[2]/description → 예약 주문의 호가 유형입니다.
+"1": 지정가
+"2": 시장가
+"4": LOO(장개시 지정가)
+"5": LOC(장마감 지정가)
+"6": MOO(장개시 시장가)
+"7": MOC(장마감 시장가)
+"8": Limit VWAP
+"9": Limit TWAP
+"A": VWAP
+"B": TWAP
+/groups[3]/apis[9]/trs[0]/response/body[7]/description → 예약 주문의 호가 유형입니다.
+"1": 지정가
+"2": 시장가
+"4": LOO(장개시 지정가)
+"5": LOC(장마감 지정가)
+"6": MOO(장개시 시장가)
+"7": MOC(장마감 시장가)
+"8": Limit VWAP
+"9": Limit TWAP
+"A": VWAP
+"B": TWAP
+/groups[3]/apis[14]/trs[0]/response/body[18]/description → 호가 유형입니다. "1": 시장가, "2": 지정가, "4": LOO, "5": LOC, "6": MOO, "7": MOC, "8": Limit VWAP, "9": Limit TWAP, "A": VWAP, "B": TWAP.
+/groups[3]/apis[15]/trs[0]/response/body[18]/description → 호가 유형입니다.
+"1": 시장가
+"2": 지정가
+"4": LOO
+"5": LOC
+"6": MOO
+"7": MOC
+"8": Limit VWAP
+"9": Limit TWAP
+"A": VWAP
+"B": TWAP
+
+== 해외 관련 경로 후보 ==
+/accounts/v1/me/overseas/currencies
+/accounts/v1/me/overseas/holdings
+/accounts/v1/me/overseas/profit-loss
+/market/v1/investors/rankings/foreign
+/market/v1/investors/rankings/foreign-firms
+/market/v1/overseas/candles/days
+/market/v1/overseas/candles/minutes
+/market/v1/overseas/commodities/prices
+/market/v1/overseas/fx/prices
+/market/v1/overseas/index/candles/days
+/market/v1/overseas/index/candles/minutes
+/market/v1/overseas/index/prices
+/market/v1/overseas/orderbook
+/market/v1/overseas/prices
+/market/v1/overseas/prices/after
+/market/v1/overseas/prices/daytime
+/market/v1/overseas/rankings/indicators
+/market/v1/overseas/rankings/near-high-low
+/market/v1/overseas/rankings/new-high-low
+/market/v1/overseas/rankings/price-change
+/market/v1/overseas/rankings/trade-value
+/market/v1/overseas/rankings/volume
+/market/v1/overseas/rankings/volume-surge
+/market/v1/overseas/screener
+/market/v1/overseas/trades/minutes
+/market/v1/overseas/trades/ticks
+/reference/v1/overseas/exchanges
+/reference/v1/overseas/market-days
+/reference/v1/overseas/market-hours
+/trading/v1/overseas/orders/buy
+/trading/v1/overseas/orders/cancel
+/trading/v1/overseas/orders/detail
+/trading/v1/overseas/orders/estimate
+/trading/v1/overseas/orders/history
+/trading/v1/overseas/orders/modify
+/trading/v1/overseas/orders/sell
+/trading/v1/overseas/orders/today
+/trading/v1/overseas/reserved-orders
+/trading/v1/overseas/reserved-orders/buy
+/trading/v1/overseas/reserved-orders/cancel
+/trading/v1/overseas/reserved-orders/sell
+
+== rsev / oder_cls / oder_cond 필드 ==
+/groups[2]/apis[0]/trs[0]/request/body[1]/description → 주문 단가
+시장가 주문(oder_cls_code "05")은 0을 입력합니다.
+/groups[2]/apis[0]/trs[0]/request/body[3]/element → oder_cls_code
+/groups[2]/apis[0]/trs[0]/request/body[4]/element → oder_cond_cls_code
+/groups[2]/apis[0]/trs[0]/request/body[9]/description → 스톱지정가 주문(oder_cls_code "83")에서 감시할 가격을 입력합니다.
+/groups[2]/apis[0]/trs[0]/requestExample → POST /trading/v1/orders/buy
+Content-Type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+
+{
+    "iscd": "A005930",
+    "oder_unpr": 273000,
+    "odqt": 5,
+    "oder_cls_code": "0
+/groups[2]/apis[1]/trs[0]/request/body[1]/description → 주문 단가
+시장가 주문(oder_cls_code "05")은 0을 입력합니다.
+/groups[2]/apis[1]/trs[0]/request/body[3]/element → oder_cls_code
+/groups[2]/apis[1]/trs[0]/request/body[4]/element → oder_cond_cls_code
+/groups[2]/apis[1]/trs[0]/request/body[9]/description → 스톱지정가 주문(oder_cls_code "83")에서 감시할 가격을 입력합니다.
+/groups[2]/apis[1]/trs[0]/requestExample → POST /trading/v1/orders/sell
+Content-Type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+
+{
+    "iscd": "A005930",
+    "oder_unpr": 273000,
+    "odqt": 5,
+    "oder_cls_code": "
+/groups[2]/apis[2]/trs[0]/request/body[0]/element → loan_oder_cls_code
+/groups[2]/apis[2]/trs[0]/request/body[2]/description → 주문 단가
+시장가 주문(oder_cls_code "05")은 0을 입력합니다.
+/groups[2]/apis[2]/trs[0]/request/body[6]/element → oder_cls_code
+/groups[2]/apis[2]/trs[0]/request/body[7]/element → oder_cond_cls_code
+/groups[2]/apis[2]/trs[0]/request/body[11]/description → 스톱 주문(oder_cls_code "83")에서 감시할 가격을 입력합니다.
+/groups[2]/apis[2]/trs[0]/requestExample → POST /trading/v1/credit-orders/buy
+Content-Type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+
+{
+    "loan_oder_cls_code": "01",
+    "iscd": "A005930",
+    "oder_unpr": 187000,
+/groups[2]/apis[3]/trs[0]/request/body[0]/element → loan_oder_cls_code
+/groups[2]/apis[3]/trs[0]/request/body[2]/description → 주문 단가
+시장가 주문(oder_cls_code "05")은 0을 입력합니다.
+/groups[2]/apis[3]/trs[0]/request/body[6]/element → oder_cls_code
+/groups[2]/apis[3]/trs[0]/request/body[7]/element → oder_cond_cls_code
+/groups[2]/apis[3]/trs[0]/request/body[11]/description → 스톱 주문(oder_cls_code "83")에서 감시할 가격을 입력합니다.
+/groups[2]/apis[3]/trs[0]/requestExample → POST /trading/v1/credit-orders/sell
+Content-Type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+
+{
+    "loan_oder_cls_code": "01",
+    "iscd": "A000020",
+    "oder_unpr": 5280,
+
+/groups[2]/apis[4]/trs[0]/request/body[3]/element → oder_cls_code
+/groups[2]/apis[4]/trs[0]/request/body[4]/element → oder_cond_cls_code
+/groups[2]/apis[4]/trs[0]/request/body[9]/description → 스톱지정가 주문(oder_cls_code "83")에서 감시할 가격을 입력합니다.
+/groups[2]/apis[4]/trs[0]/requestExample → POST /trading/v1/orders/modify
+Content-Type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+
+{
+    "iscd": "A005930",
+    "oder_unpr": 188000,
+    "odqt": 1,
+    "oder_cls_code":
+/groups[2]/apis[5]/trs[0]/request/body[3]/element → oder_cls_code
+/groups[2]/apis[5]/trs[0]/request/body[4]/element → oder_cond_cls_code
+/groups[2]/apis[5]/trs[0]/request/body[9]/description → 스톱지정가 주문(oder_cls_code "83")에서 감시할 가격을 입력합니다.
+/groups[2]/apis[5]/trs[0]/requestExample → POST /trading/v1/orders/cancel
+Content-Type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+
+{
+    "iscd": "A005930",
+    "oder_unpr": 187000,
+    "odqt": 1,
+    "oder_cls_code":
+/groups[2]/apis[6]/trs[0]/request/body[2]/element → oder_cls_code
+/groups[2]/apis[6]/trs[0]/requestExample → GET /trading/v1/orders/estimate?iscd=A005930&oder_unpr=259000&oder_cls_code=01
+authorization: Bearer {access_token}
+mac_address: {mac_address}
+/groups[2]/apis[7]/trs[0]/response/body[22]/element → oder_cond_cls_code
+/groups[2]/apis[7]/trs[0]/response/body[23]/element → oder_cls_code
+/groups[2]/apis[7]/trs[0]/response/body[24]/element → crdt_oder_cls_code
+/groups[2]/apis[7]/trs[0]/responseExample → {
+  "data": [
+    {
+      "oder_no": 22,
+      "iscd": "A005930",
+      "kor_issu_abwr_name": "삼성전자",
+      "deal_cls_code": "2",
+      "odqt": 100,
+      "oder_unpr": 279500,
+      "total_cntg_qty": 
+/groups[2]/apis[8]/trs[0]/request/body[4]/element → oder_cls_code
+/groups[2]/apis[8]/trs[0]/request/body[8]/element → oder_rsev_cls_code
+/groups[2]/apis[8]/trs[0]/response/body[3]/element → oder_rsev_mst_date
+/groups[2]/apis[8]/trs[0]/response/body[4]/element → oder_rsev_mst_no
+/groups[2]/apis[8]/trs[0]/requestExample → POST /trading/v1/reserved-orders/buy
+content-type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+mac_address: {mac_address}
+
+{
+    "iscd": "005930",
+    "adod_type_code": "02",
+
+/groups[2]/apis[8]/trs[0]/responseExample → {
+    "data": {
+        "warn_cls_code": "0",
+        "msg_cntt": "",
+        "oder_rsev_mst_date": "20260908",
+        "oder_rsev_mst_no": 16,
+        "pros_srno": 0
+    },
+    "rsp_cd": "5620",
+    
+/groups[2]/apis[9]/trs[0]/request/body[4]/element → oder_cls_code
+/groups[2]/apis[9]/trs[0]/request/body[8]/element → oder_rsev_cls_code
+/groups[2]/apis[9]/trs[0]/response/body[3]/element → oder_rsev_mst_date
+/groups[2]/apis[9]/trs[0]/response/body[4]/element → oder_rsev_mst_no
+/groups[2]/apis[9]/trs[0]/requestExample → POST /trading/v1/reserved-orders/sell
+content-type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+mac_address: {mac_address}
+
+{
+    "iscd": "005930",
+    "adod_type_code": "01",
+/groups[2]/apis[9]/trs[0]/responseExample → {
+    "data": {
+        "warn_cls_code": "0",
+        "msg_cntt": "",
+        "oder_rsev_mst_date": "20260908",
+        "oder_rsev_mst_no": 16,
+        "pros_srno": 0
+    },
+    "rsp_cd": "5620",
+    
+/groups[2]/apis[10]/trs[0]/request/body[2]/element → oder_rsev_mst_date
+/groups[2]/apis[10]/trs[0]/request/body[3]/element → oder_rsev_mst_no
+/groups[2]/apis[10]/trs[0]/response/body[3]/element → oder_rsev_mst_date
+/groups[2]/apis[10]/trs[0]/response/body[4]/element → oder_rsev_mst_no
+/groups[2]/apis[10]/trs[0]/requestExample → POST /trading/v1/reserved-orders/cancel
+content-type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+mac_address: {mac_address}
+
+{
+    "iscd": "005930",
+    "oder_rsev_mst_date":
+/groups[2]/apis[10]/trs[0]/responseExample → {
+    "data": {
+        "warn_cls_code": "0",
+        "msg_cntt": "",
+        "oder_rsev_mst_date": "20260908",
+        "oder_rsev_mst_no": 16,
+        "pros_srno": 0
+    },
+    "rsp_cd": "5620",
+    
+/groups[2]/apis[11]/trs[0]/response/body[1]/element → rsev_reg_date
+/groups[2]/apis[11]/trs[0]/response/body[2]/element → rsev_reg_time
+/groups[2]/apis[11]/trs[0]/response/body[3]/element → oder_rsev_mst_date
+/groups[2]/apis[11]/trs[0]/response/body[4]/element → oder_rsev_mst_no
+/groups[2]/apis[11]/trs[0]/response/body[5]/description → 종목 코드입니다. 앞에 한 자리 접두어가 붙어 내려옵니다(예: "A005930").
+예약주문을 취소하실 때는 같은 행의 oder_rsev_mst_date · oder_rsev_mst_no 를 넣으십시오.
+/groups[2]/apis[11]/trs[0]/response/body[9]/element → oder_cls_code
+/groups[2]/apis[11]/trs[0]/response/body[16]/element → oder_rsev_cls_code
+/groups[2]/apis[11]/trs[0]/responseExample → {
+  "data": [
+    {
+      "rsev_reg_date": "20260910",
+      "rsev_reg_time": "173645105",
+      "oder_rsev_mst_date": "20260910",
+      "oder_rsev_mst_no": 4,
+      "iscd": "A005930",
+      "iscd_nam
+/groups[3]/apis[0]/trs[0]/request/body[2]/element → oder_cls_code
+/groups[3]/apis[0]/trs[0]/request/body[3]/element → oder_cond_cls_code
+/groups[3]/apis[0]/trs[0]/request/body[3]/description → 주문 조건입니다.
+"0": 조건 없음
+"2": 개장 전
+"7": 종가 
+oder_cls_code 가  01 지정가, 05시장가의 경우 0 
+31 LOO, 33 MOO의 경우 2 
+ 32 LOC, 34 MOC의 경우 7 
+35, 36, 37, 38 (VWAP/TWAP계열)은 0
+/groups[3]/apis[0]/trs[0]/request/body[5]/description → 주문 단가입니다(현지 통화). 소수점 이하 4자리까지 입력할 수 있으며, 초과하면 IGW50002 오류로 거절됩니다.
+지정가 계열(oder_cls_code "01" "31" "32" "35" "36")은 단가를, 시장가 계열("05" "33" "34" "37" "38")은 0을 넣습니다.
+/groups[3]/apis[0]/trs[0]/requestExample → POST /trading/v1/overseas/orders/buy
+Content-Type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+
+{
+    "ovrs_stck_symb_iscd": "AAPL",
+    "ovrs_exch_vndr_idno": "0537",
+    "od
+/groups[3]/apis[1]/trs[0]/request/body[2]/element → oder_cls_code
+/groups[3]/apis[1]/trs[0]/request/body[3]/element → oder_cond_cls_code
+/groups[3]/apis[1]/trs[0]/request/body[3]/description → 주문 조건입니다.
+"0": 조건 없음
+"2": 개장 전
+"7": 종가
+
+ 지정가·시장가 주문은 넣지 않으셔도 됩니다.
+oder_cls_code 가  01 지정가, 05시장가의 경우 0 
+31 LOO, 33 MOO의 경우 2 
+ 32 LOC, 34 MOC의 경우 7 
+35, 36, 37, 38 (VWAP/TWAP계열)은 0
+/groups[3]/apis[1]/trs[0]/request/body[5]/description → 주문 단가입니다(현지 통화). 소수점 이하 4자리까지 입력할 수 있으며, 초과하면 IGW50002 오류로 거절됩니다.
+지정가 계열(oder_cls_code "01" "31" "32" "35" "36")은 단가를, 시장가 계열("05" "33" "34" "37" "38")은 0을 넣습니다.
+/groups[3]/apis[1]/trs[0]/requestExample → POST /trading/v1/overseas/orders/sell
+Content-Type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+
+{
+    "ovrs_stck_symb_iscd": "TSLA",
+    "ovrs_exch_vndr_idno": "0537",
+    "o
+/groups[3]/apis[2]/trs[0]/request/body[2]/element → oder_cls_code
+/groups[3]/apis[2]/trs[0]/request/body[4]/description → 정정 후 단가입니다(현지 통화). 소수점 이하 4자리까지 입력할 수 있으며, 초과하면 IGW50002 오류로 거절됩니다.
+지정가 계열(oder_cls_code "01" "31" "32" "35" "36")은 단가를, 시장가 계열("05" "33" "34" "37" "38")은 0을 넣습니다.
+/groups[3]/apis[2]/trs[0]/request/body[5]/element → oder_cond_cls_code
+/groups[3]/apis[2]/trs[0]/request/body[5]/description → 주문 조건입니다.
+"0": 조건 없음
+"2": 개장 전
+"7": 종가
+
+ 지정가·시장가 주문은 넣지 않으셔도 됩니다.
+oder_cls_code 가  01 지정가, 05시장가의 경우 0 
+31 LOO, 33 MOO의 경우 2 
+ 32 LOC, 34 MOC의 경우 7 
+35, 36, 37, 38 (VWAP/TWAP계열)은 0
+/groups[3]/apis[2]/trs[0]/requestExample → POST /trading/v1/overseas/orders/modify
+Content-Type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+
+{
+    "oder_date": "20260825",
+    "orgl_oder_no": 284262,
+    "oder_cls_cod
+/groups[3]/apis[3]/trs[0]/request/body[2]/element → oder_cls_code
+/groups[3]/apis[3]/trs[0]/requestExample → POST /trading/v1/overseas/orders/cancel
+Content-Type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+
+{
+    "oder_date": "20260825",
+    "orgl_oder_no": 284263,
+    "oder_cls_cod
+/groups[3]/apis[5]/trs[0]/response/body[9]/element → oder_cond_cls_code
+/groups[3]/apis[5]/trs[0]/responseExample → {
+  "data": [
+    {
+      "oder_date": "20260826",
+      "oder_no": 718028,
+      "orgl_oder_no": 0,
+      "ovrs_stck_mrkt_tr_cls_code": "01",
+      "iscd": "TSLA.OQ",
+      "iscd_name": "테슬라",
+      
+/groups[3]/apis[6]/trs[0]/request/body[2]/element → rsev_aspr_tpcd
+/groups[3]/apis[6]/trs[0]/request/body[7]/element → oder_rsev_cls_code
+/groups[3]/apis[6]/trs[0]/request/body[8]/element → oder_rsev_hour_clcd
+/groups[3]/apis[6]/trs[0]/response/body[0]/description → 해외주식 예약 매수 주문의 접수 결과입니다. 예약 번호(oder_rsev_mst_no)와 경고 정보(warn_cls_code, warn_msg)가 들어 있습니다. 취소에는 이 예약 번호를 예약주문 취소의 oder_rsev_mst_no 에 넣으십시오.
+/groups[3]/apis[6]/trs[0]/response/body[1]/element → oder_rsev_mst_no
+/groups[3]/apis[6]/trs[0]/requestExample → POST /trading/v1/overseas/reserved-orders/buy
+content-type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+mac_address: {mac_address}
+
+{
+    "ovrs_stck_symb_iscd": "AAPL",
+    "o
+/groups[3]/apis[6]/trs[0]/responseExample → {
+    "data": {
+        "oder_rsev_mst_no": 21,
+        "warn_cls_code": "0",
+        "warn_msg": ""
+    },
+    "rsp_cd": "5620",
+    "rsp_msg": "정상 처리 되었습니다.",
+    "tr_cont": "0"
+}
+/groups[3]/apis[7]/trs[0]/request/body[2]/element → rsev_aspr_tpcd
+/groups[3]/apis[7]/trs[0]/request/body[7]/element → oder_rsev_cls_code
+/groups[3]/apis[7]/trs[0]/request/body[8]/element → oder_rsev_hour_clcd
+/groups[3]/apis[7]/trs[0]/request/body[11]/element → loan_oder_cls_code
+/groups[3]/apis[7]/trs[0]/response/body[0]/description → 해외주식 예약 매도 주문의 접수 결과입니다. 예약 번호(oder_rsev_mst_no)와 경고 정보(warn_cls_code, warn_msg)가 들어 있습니다. 취소에는 이 예약 번호를 예약주문 취소의 oder_rsev_mst_no 에 넣으십시오.
+/groups[3]/apis[7]/trs[0]/response/body[1]/element → oder_rsev_mst_no
+/groups[3]/apis[7]/trs[0]/requestExample → POST /trading/v1/overseas/reserved-orders/sell
+content-type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+mac_address: {mac_address}
+
+{
+    "ovrs_stck_symb_iscd": "AAPL",
+    "
+/groups[3]/apis[7]/trs[0]/responseExample → {
+    "data": {
+        "oder_rsev_mst_no": 21,
+        "warn_cls_code": "0",
+        "warn_msg": ""
+    },
+    "rsp_cd": "5620",
+    "rsp_msg": "정상 처리 되었습니다.",
+    "tr_cont": "0"
+}
+/groups[3]/apis[8]/trs[0]/request/body[0]/element → oder_rsev_mst_date
+/groups[3]/apis[8]/trs[0]/request/body[1]/element → oder_rsev_mst_no
+/groups[3]/apis[8]/trs[0]/requestExample → POST /trading/v1/overseas/reserved-orders/cancel
+content-type: application/json; charset=utf-8
+authorization: Bearer {access_token}
+mac_address: {mac_address}
+
+{
+    "oder_rsev_mst_date": "20260318",
+
+/groups[3]/apis[9]/trs[0]/request/body[5]/element → oder_rsev_cls_code
+/groups[3]/apis[9]/trs[0]/response/body[1]/element → rsev_acpt_date
+/groups[3]/apis[9]/trs[0]/response/body[2]/element → rsev_acpt_srno
+/groups[3]/apis[9]/trs[0]/response/body[7]/element → rsev_aspr_tpcd
+/groups[3]/apis[9]/trs[0]/response/body[17]/element → oder_rsev_cls_code
+/groups[3]/apis[9]/trs[0]/response/body[18]/element → oder_rsev_hour_clcd
+/groups[3]/apis[9]/trs[0]/response/body[28]/element → rsev_cncl_yn
+/groups[3]/apis[9]/trs[0]/response/body[29]/element → rsev_qty
+/groups[3]/apis[9]/trs[0]/responseExample → {
+  "data": [
+    {
+      "data": "",
+      "rsev_acpt_date": "20260910",
+      "rsev_acpt_srno": 7,
+      "ovrs_stck_mrkt_tr_cls_code": "01",
+      "seln_byov_clcd": "2",
+      "iscd": "AAPL.OQ",
+   
+/groups[3]/apis[14]/trs[0]/response/body[19]/element → oder_cond_cls_code
+/groups[3]/apis[14]/trs[0]/responseExample → {
+  "data": [
+    {
+      "oder_date": "20260824",
+      "oder_no": 7,
+      "orgl_oder_no": 0,
+      "iscd": "NVDA.OQ",
+      "kor_isnm": "엔비디아",
+      "seln_byov_clcd": "2",
+      "oder_dqty": "1.00
+/groups[3]/apis[15]/trs[0]/response/body[19]/element → oder_cond_cls_code
+/groups[3]/apis[15]/trs[0]/response/body[19]/description → 주문 접수 시 주문 구분에 따라 부여된 조건 코드입니다.
+요청에 넣는 oder_cond_cls_code("0" 조건 없음 · "2" 개장 전 · "7" 종가)와 값 체계가 다르므로 그대로 되돌려 보내지 마십시오.
+/groups[3]/apis[15]/trs[0]/responseExample → {
+  "data": [
+    {
+      "oder_date": "20260824",
+      "oder_no": 9,
+      "orgl_oder_no": 0,
+      "iscd": "PLTR.OQ",
+      "kor_isnm": "팔란티어 테크",
+      "seln_byov_clcd": "2",
+      "oder_dqty": "1
+/groups[4]/apis[7]/trs[0]/response/body[9]/description → 신용 구분 코드입니다. 값에 대응하는 이름은 통보에 함께 오지 않습니다.
+
+결제 재원을 구체적으로 구분하셔야 하면 같은 주문번호로 주문내역 조회(/trading/v1/orders/history)의 crdt_oder_cls_code 를 확인하십시오.
+/groups[4]/apis[8]/trs[0]/response/body[9]/description → 신용 구분 코드입니다. 값에 대응하는 이름은 통보에 함께 오지 않습니다.
+
+결제 재원을 구체적으로 구분하셔야 하면 같은 주문번호로 주문내역 조회(/trading/v1/orders/history)의 crdt_oder_cls_code 를 확인하십시오.
