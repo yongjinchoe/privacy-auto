@@ -17,9 +17,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import traceback
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
 from src.core import market_calendar as cal
@@ -137,13 +138,15 @@ def cmd_predict(args, save=True):
         print(f"{td} 는 NYSE 휴장일 → 주문 산출 생략")
         return None
     ctx = load_context(td, acct, cfg, store, market_required=_needs_market(cfg))
-    mm = ModeManager(cfg, store.read(f"mode_history_{acct}", []))
     ref = ctx.market.prev_close or (ctx.last_fill().price if ctx.last_fill() else None)
+    from src.strategy.capital import apply_capital
+    capital = apply_capital(cfg, ctx.account, ref)
+    mm = ModeManager(cfg, store.read(f"mode_history_{acct}", []))
     mode, suggestion = mm.decide(ctx.account, ref)
     store.write(f"mode_history_{acct}", mm.history)
     intents = generate_orders(mode, ctx, cfg)
     out = {"trade_date": td.isoformat(), "account": acct, "mode": mode, "suggested_mode": suggestion,
-           "strategy_version": cfg["strategy_version"],
+           "strategy_version": cfg["strategy_version"], "capital": capital,
            "account_state": {"cash": str(ctx.account.cash), "qty": ctx.account.qty,
                              "avg": str(ctx.account.avg_price), "status": ctx.account.status},
            "orders": [i.to_dict() for i in intents]}
@@ -402,10 +405,127 @@ def cmd_resume(args):
     return 0
 
 
+# ------------------------------------------------------------------ 일일 스케줄 단계
+def _live_ready():
+    """LIVE 실주문 잠금 해제 여부 (모든 조건 충족 시에만 True)."""
+    from src.execution.risk_manager import RiskManager
+    risk, cfg = load_risk(), load_strategy()
+    return (cfg["account_type"] == "LIVE" and RiskManager(risk, cfg).live_allowed()
+            and bool(risk.get("order_window_verified")) and os.environ.get("LIVE_ENABLED") == "true")
+
+
+def _has_meritz():
+    return bool(os.environ.get("MERITZ_APP_KEY") and os.environ.get("MERITZ_APP_SECRET"))
+
+
+def _step_fills(p, args):
+    from src.notification import telegram
+    lines = [p.summary()]
+    cmd_reconcile(argparse.Namespace(account="REFERENCE"))
+    try:
+        cmd_paper_settle(argparse.Namespace(date=p.us_date.isoformat(), scenario=args.scenario))
+        a = load_account("PAPER", _store())
+        lines.append(f"PAPER: 현금 {a.cash} / {a.qty}주")
+    except Exception as exc:
+        lines.append(f"PAPER 체결 반영 실패: {exc}")
+    if _has_meritz():
+        from src.broker.meritz_api import MeritzAPI
+        api = MeritzAPI()
+        b, cash = api.get_balance(), api.get_orderable_cash()
+        ex = api.list_executions(p.us_date, p.now_kst.date())
+        snap = {"asof_kst": p.now_kst.isoformat(), "us_date": p.us_date.isoformat(), "qty": int(b["qty"]),
+                "avg_price": str(b["avg_price"]), "orderable_usd": str(cash), "executions": ex}
+        _store().write("live_snapshot", snap)
+        lines.append(f"LIVE: {b['qty']}주, 평단 {b['avg_price']}, 주문가능 USD {cash}, 체결 {len(ex)}건")
+    telegram.send("[PRIVACY AUTO] 체결내역 조회\n" + "\n".join(lines))
+    print("\n".join(lines))
+    return 0
+
+
+def _accounts_for_steps():
+    cfg = load_strategy()
+    accts = ["PAPER"]
+    if cfg["account_type"] == "LIVE" and _has_meritz():
+        accts.append("LIVE")
+    return accts
+
+
+def _step_predict(p, args):
+    for acct in _accounts_for_steps():
+        a = argparse.Namespace(**{**vars(args), "account": acct, "date": p.us_date.isoformat(), "init_cash": None})
+        if acct == "PAPER":
+            cmd_paper(a)
+        else:
+            cmd_predict(a)
+    return 0
+
+
+def _step_submit(p, args):
+    if _live_ready():
+        a = argparse.Namespace(**{**vars(args), "account": "LIVE", "date": None, "confirm": "I-APPROVE-LIVE-ORDERS"})
+        return cmd_live(a)
+    print("실주문 잠금 상태 → DRY_RUN 으로 주문 산출·기록만 수행")
+    a = argparse.Namespace(**{**vars(args), "account": None, "date": p.us_date.isoformat()})
+    return cmd_dry_run(a)
+
+
+def _step_confirm(p, args, recheck=False):
+    from src.notification import telegram
+    store = _store()
+    acct = load_strategy()["account_type"]
+    sub = {k: v for k, v in store.read(f"submitted_{acct}", {}).items() if v.get("trade_date") == p.us_date.isoformat()}
+    unsure = [k for k, v in sub.items() if v.get("status") in ("SUBMITTING", "UNKNOWN")]
+    lines = [p.summary(), f"{acct} 제출 기록 {len(sub)}건" + (f" (접수 불명 {len(unsure)}건 → 수동 확인)" if unsure else "")]
+    problem = bool(unsure)
+    if acct == "LIVE" and _has_meritz():
+        from src.broker.meritz_api import MeritzAPI
+        api = MeritzAPI()
+        # 예약일 기준(미국/한국 날짜) 미확인 → 양쪽 날짜를 모두 조회
+        rows = api.list_reserved(p.us_date - timedelta(days=1), p.us_date + timedelta(days=1))
+        lines.append(f"증권사 활성 예약주문 {len(rows)}건")
+        if _live_ready() and len(rows) < len(sub):
+            problem = True
+    elif acct == "LIVE":
+        lines.append("메리츠 키 없음 → 증권사 접수 확인 불가")
+    if not sub and _live_ready():
+        problem = True
+    if problem and recheck and _live_ready():
+        lines.append("누락 의심 → 중복 방지 검사 후 재제출 시도")
+        a = argparse.Namespace(**{**vars(args), "account": "LIVE", "date": None, "confirm": "I-APPROVE-LIVE-ORDERS"})
+        rc = cmd_live(a)
+        lines.append(f"재제출 결과 코드 {rc}")
+        problem = rc != 0
+    tag = "오류 재점검" if recheck else "접수 확인"
+    telegram.send(f"[PRIVACY AUTO] {tag}{' ⚠ 확인 필요' if problem else ''}\n" + "\n".join(lines))
+    print("\n".join(lines))
+    return 5 if problem else 0
+
+
+def cmd_step(args):
+    from src import scheduler
+    name = args.step or scheduler.step_from_cron(os.environ.get("SCHEDULE_CRON"))
+    if not name:
+        print("실행할 단계를 알 수 없음 (--step 또는 SCHEDULE_CRON 필요)")
+        return 2
+    scheduled = bool(os.environ.get("SCHEDULE_CRON")) and not args.step
+    p = scheduler.plan(name, scheduled=scheduled)
+    print(p.summary())
+    if not p.run:
+        if "지연" in p.reason or "개장" in p.reason:
+            from src.notification import telegram
+            telegram.send(f"[PRIVACY AUTO] 단계 생략 ⚠\n{p.summary()}")
+        return 0
+    if (ROOT / load_risk()["kill_switch_file"]).exists() and name in ("submit", "recheck"):
+        print("Kill Switch 활성 → 주문 단계 중단")
+        return 0
+    return {"fills": _step_fills, "predict": _step_predict, "submit": _step_submit,
+            "confirm": _step_confirm, "recheck": lambda p, a: _step_confirm(p, a, recheck=True)}[name](p, args)
+
+
 COMMANDS = {"predict": lambda a: (cmd_predict(a), 0)[1], "validate": cmd_validate, "backtest": cmd_backtest,
             "optimize": cmd_optimize, "balance": cmd_balance, "reconcile": cmd_reconcile, "dry-run": cmd_dry_run,
             "paper": cmd_paper, "paper-settle": cmd_paper_settle, "live": cmd_live, "stop": cmd_stop,
-            "resume": cmd_resume}
+            "resume": cmd_resume, "step": cmd_step}
 
 
 def main(argv=None):
@@ -418,6 +538,7 @@ def main(argv=None):
     ap.add_argument("--start", default="2015-01-01")
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--scenario", default="CONSERVATIVE", choices=["CONSERVATIVE", "OPTIMISTIC", "VWAP_1M"])
+    ap.add_argument("--step", choices=["fills", "predict", "submit", "confirm", "recheck"])
     ap.add_argument("--init-cash")
     ap.add_argument("--init-qty", type=int, default=0)
     ap.add_argument("--init-avg")

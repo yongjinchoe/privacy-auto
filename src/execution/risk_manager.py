@@ -66,6 +66,11 @@ class RiskManager:
             raise RiskViolation(f"계좌 구분 불일치: 상태={ctx.account.account_type} 설정={self.scfg['account_type']}")
 
         ref = D(ctx.reference_price)
+        from src.strategy.capital import privacy_daily_cap
+        def _cap(key):
+            v = str(c[key]).strip().upper()
+            return privacy_daily_cap(self.scfg) if v == "STRATEGY" else D(c[key])
+        daily_cap, single_cap = _cap("max_daily_buy_usd"), _cap("max_single_order_usd")
         fee = D(self.scfg["capital"].get("fee_rate", "0"))
         buffer = D(self.scfg["capital"].get("cash_buffer_usd", "0"))
         buy_total = D(ctx.today_buy_amount)
@@ -93,15 +98,15 @@ class RiskManager:
                 dev = abs(p / ref - 1)
                 if dev > D(c["max_price_deviation_pct"]):
                     raise RiskViolation(f"매수가 이상치 {p} (기준 {ref}, 괴리 {dev:.2%})")
-                if p * i.qty > D(c["max_single_order_usd"]):
+                if p * i.qty > single_cap:
                     raise RiskViolation(f"단일 주문금액 한도 초과 {p * i.qty}")
                 buy_total += p * i.qty * (1 + fee)
             else:
                 if p < ref * (1 - D(c["max_price_deviation_pct"])):
                     raise RiskViolation(f"매도가가 기준가보다 과도하게 낮음 {p}")
                 sell_total += i.qty
-        if buy_total > D(c["max_daily_buy_usd"]):
-            raise RiskViolation(f"일일 최대 매수금액 초과 {buy_total}")
+        if buy_total > daily_cap:
+            raise RiskViolation(f"일일 최대 매수금액 초과 {buy_total} (한도 {daily_cap})")
         if buy_total > D(ctx.account.cash) - buffer - D(c.get("min_cash_reserve_usd", "0")):
             if any(i.side == "BUY" for i in intents):
                 raise RiskViolation(f"주문가능금액 초과 매수 (필요 {buy_total}, 가용 {ctx.account.cash})")

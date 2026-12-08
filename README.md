@@ -67,13 +67,17 @@ DRY_RUN 기본, Kill Switch, 주문가능금액·보유수량·일일 매수한�
 
 | 워크플로 | 한국시간 | 내용 |
 |---|---|---|
-| daily_reconciliation | 07:30 (월~금) | 전일(미국) 체결 조회·대사 |
-| daily_prediction | 12:30 (월~금) | 시세 수집 → 주문 산출(DRY) → 가설 리포트 |
-| daily_order | 12:45 (월~금) | 기본 DRY_RUN. 실주문은 모든 잠금 해제 + 수동 입력 live 일 때만 |
+| daily_pipeline `fills` | 08:30 (화~토) · UTC 23:30 | 방금 끝난 미국장 체결내역 조회, PAPER 체결 반영, LIVE 잔고 스냅샷 |
+| daily_pipeline `predict` | 12:30 (월~금) · UTC 03:30 | 주문 산출 (PAPER, LIVE 키 있으면 LIVE 예측) |
+| daily_pipeline `submit` | 13:00 (월~금) · UTC 04:00 | 예약주문 제출. 잠금 해제 전에는 DRY_RUN |
+| daily_pipeline `confirm` | 13:30 (월~금) · UTC 04:30 | 제출 기록 vs 증권사 예약주문 대조, 텔레그램 보고 |
+| daily_pipeline `recheck` | 15:30 (월~금) · UTC 06:30 | 오류 재점검. 누락 시 중복방지 검사 후 재제출(실주문 잠금 해제 시에만) |
 | tests | push 시 | 단위 테스트 |
 
 예약 실행은 `config/automation.yaml` 의 `enabled: true` 일 때만 동작합니다(기본 꺼짐). 모두 `concurrency: privacy-auto-state` 로 직렬 실행되고, `state/` 는 실행 후 저장소에 커밋되어 러너가 초기화돼도 복원됩니다.
-cron 은 UTC 기준이라 미국 서머타임과 무관하게 한국시간 고정입니다. 휴장일은 코드에서 NYSE 규칙으로 판정합니다.
+cron 은 UTC 로 설정하며 한국은 서머타임이 없어 한국시간이 고정됩니다. 미국 휴장일·서머타임(개장 KST 22:30/23:30)·조기폐장(13:00 ET)은 `src/scheduler.py` 가 NYSE 규칙으로 판정해 단계를 실행/생략합니다. GitHub 예약 실행이 크게 지연되면(주문 단계 90분 초과, 또는 미국 개장 60분 전 이후) 안전을 위해 생략하고 텔레그램으로 알립니다.
+
+투자금: LIVE 는 계좌 전체 금액(주문가능 USD + 보유수량×전일종가, 매일 재계산). 하루 최대 매수는 PRIVACY 룰(원금×17.25%)을 상한으로 하고, 회복모드 매수금액은 PRIVACY 관측값(원금 10,000 당 180 USD)을 계좌 규모에 비례 적용합니다. 어떤 경우에도 주문가능금액을 넘지 않습니다.
 
 ## 7. Google Sheets / Telegram
 

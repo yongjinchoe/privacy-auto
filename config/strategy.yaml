@@ -12,7 +12,10 @@ mode:
   recovery_cash_min: 1         # 1주도 못 사면 DEPLETED, 그 외 보유 손실 구간이면 RECOVERY 후보
 
 capital:
-  principal_usd: "10000"       # 투자원금 기준 (REFERENCE 2025 관측값). LIVE는 실제 계좌 값으로 변경
+  principal_usd: "10000"       # 투자원금 기준 (REFERENCE 2025 관측값). FIXED 계좌에만 사용
+  # 원금 산정 방식: FIXED(위 값) | ACCOUNT_TOTAL(주문가능 USD + 보유수량×전일종가, 매일 재계산)
+  # LIVE = 계좌 전체 금액 (사용자 지시 2026-12-08)
+  principal_source_by_account: {REFERENCE: FIXED, PAPER: FIXED, LIVE: ACCOUNT_TOTAL}
   fee_rate: "0"                # 매매수수료율 (REFERENCE 관측상 0에 가까움. LIVE는 실제 수수료 확인 후 입력)
   sell_reg_fee_rate: "0"       # SEC fee 등
   cash_buffer_usd: "2"         # 주문가능금액 여유분
@@ -39,6 +42,9 @@ recovery:
   atr_multiplier: "0.5"
   buy_qty_model: FIXED_BUDGET  # FIXED_BUDGET | CASH_RATIO | PREV_SELL_PROCEEDS
   buy_budget_usd: "180"        # 최근 매수 주문금액 평균 약 180 USD (REFERENCE 관측)
+  # LIVE: PRIVACY 매수금액을 계좌 규모에 비례 적용 (180 / 10000 = 1.8%). 하루 최대 매수는 PRIVACY 룰을 따름
+  buy_budget_by_account: {LIVE: PRINCIPAL_RATIO}
+  buy_budget_principal_ratio: "0.018"
   buy_cash_ratio: "0.5"
   qty_rounding: FLOOR          # FLOOR | CEIL | ROUND
   lower_sell_qty_model: LAST_BUY_FILL   # LAST_BUY_FILL | HOLDING_RATIO | FIXED

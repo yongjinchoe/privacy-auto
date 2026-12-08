@@ -4,8 +4,10 @@ live_enabled: false            # 실계좌 주문 기능 (기본 비활성)
 live_approval_file: state/LIVE_APPROVED   # 사용자가 직접 생성해야 하는 승인 파일 (내용: 승인일자 및 서명)
 kill_switch_file: state/KILL_SWITCH       # 존재하면 모든 주문 중단
 allowed_symbols: [SOXL]
-max_daily_buy_usd: "500"
-max_single_order_usd: "500"
+# 하루 최대 매수: "STRATEGY" = PRIVACY 매매 룰(원금 × daily_buy_budget_ratio)을 상한으로 사용 (사용자 지시 2026-12-08)
+# 숫자를 넣으면 그 달러 금액이 추가 상한이 됨. 어떤 경우에도 주문가능금액을 넘지 않음.
+max_daily_buy_usd: "STRATEGY"
+max_single_order_usd: "STRATEGY"
 max_order_qty: 200
 min_cash_reserve_usd: "0"
 max_holding_qty: 2000

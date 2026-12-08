@@ -36,11 +36,12 @@ class OrderManager:
 
     def _mark(self, key, payload):
         data = self._submitted()
-        data[key] = payload
+        data[key] = {**payload, "trade_date": getattr(self, "_trade_date", None)}
         self.store.write(f"submitted_{self.account_type}", data)
 
     def submit_all(self, trade_date: date, intents: list[OrderIntent]) -> list[SubmitResult]:
         results = []
+        self._trade_date = trade_date.isoformat()
         for intent in intents:
             key = client_key(trade_date, self.account_type, intent)
             if not self.live:
