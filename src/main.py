@@ -124,7 +124,8 @@ def cmd_predict(args, save=True):
     acct = args.account or cfg["account_type"]
     cfg["account_type"] = acct
     store = _store()
-    td = date.fromisoformat(args.date) if args.date else date.today()
+    # 기본 거래일 = 한국시간 오늘 (러너는 UTC 이므로 date.today() 사용 금지)
+    td = date.fromisoformat(args.date) if args.date else datetime.now(cal.SEOUL).date()
     if not cal.is_trading_day(td):
         print(f"{td} 는 NYSE 휴장일 → 주문 산출 생략")
         return None
