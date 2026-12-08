@@ -106,8 +106,17 @@ def test_orders_disabled_by_default():
 
 
 def test_exchange_unverified_blocks_order():
+    a = api(allow_orders=True)
+    a.ep["exchange_verified"] = False
     with pytest.raises(NotVerifiedError):
-        api(allow_orders=True).submit(order())
+        a.submit(order())
+
+
+def test_reserved_date_basis_unverified_blocks_order():
+    a = api(allow_orders=True)
+    a.ep["exchange_verified"] = True
+    with pytest.raises(UnsupportedOrderType, match="예약일"):
+        a.submit(order())
 
 
 def test_non_vwap_rejected():
