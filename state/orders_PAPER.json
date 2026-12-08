@@ -1,44 +1,86 @@
 {
- "2026-12-08": {
-  "BUY": {
-   "side": "BUY",
-   "leg": "BUY",
-   "price": "31.85",
-   "qty": 5,
-   "mode": "RECOVERY",
-   "strategy_version": "SEED",
-   "account_type": "PAPER",
-   "note": "REFERENCE 12/08 주문 복제"
+  "2026-12-08": {
+    "BUY": {
+      "side": "BUY",
+      "leg": "BUY",
+      "price": "31.85",
+      "qty": 5,
+      "mode": "RECOVERY",
+      "strategy_version": "SEED",
+      "account_type": "PAPER",
+      "note": "REFERENCE 12/08 주문 복제"
+    },
+    "SELL_LOWER": {
+      "side": "SELL",
+      "leg": "SELL_LOWER",
+      "price": "34.38",
+      "qty": 4,
+      "mode": "RECOVERY",
+      "strategy_version": "SEED",
+      "account_type": "PAPER",
+      "note": "REFERENCE 12/08 주문 복제"
+    },
+    "SELL_MIDDLE": {
+      "side": "SELL",
+      "leg": "SELL_MIDDLE",
+      "price": "56.89",
+      "qty": 5,
+      "mode": "RECOVERY",
+      "strategy_version": "SEED",
+      "account_type": "PAPER",
+      "note": "REFERENCE 12/08 주문 복제"
+    },
+    "SELL_UPPER": {
+      "side": "SELL",
+      "leg": "SELL_UPPER",
+      "price": "72.47",
+      "qty": 11,
+      "mode": "RECOVERY",
+      "strategy_version": "SEED",
+      "account_type": "PAPER",
+      "note": "REFERENCE 12/08 주문 복제"
+    }
   },
-  "SELL_LOWER": {
-   "side": "SELL",
-   "leg": "SELL_LOWER",
-   "price": "34.38",
-   "qty": 4,
-   "mode": "RECOVERY",
-   "strategy_version": "SEED",
-   "account_type": "PAPER",
-   "note": "REFERENCE 12/08 주문 복제"
-  },
-  "SELL_MIDDLE": {
-   "side": "SELL",
-   "leg": "SELL_MIDDLE",
-   "price": "56.89",
-   "qty": 5,
-   "mode": "RECOVERY",
-   "strategy_version": "SEED",
-   "account_type": "PAPER",
-   "note": "REFERENCE 12/08 주문 복제"
-  },
-  "SELL_UPPER": {
-   "side": "SELL",
-   "leg": "SELL_UPPER",
-   "price": "72.47",
-   "qty": 11,
-   "mode": "RECOVERY",
-   "strategy_version": "SEED",
-   "account_type": "PAPER",
-   "note": "REFERENCE 12/08 주문 복제"
+  "2026-12-09": {
+    "BUY": {
+      "side": "BUY",
+      "leg": "BUY",
+      "price": "31.90",
+      "qty": 4,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "PAPER",
+      "note": "center=33.1"
+    },
+    "SELL_LOWER": {
+      "side": "SELL",
+      "leg": "SELL_LOWER",
+      "price": "34.33",
+      "qty": 4,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "PAPER",
+      "note": ""
+    },
+    "SELL_MIDDLE": {
+      "side": "SELL",
+      "leg": "SELL_MIDDLE",
+      "price": "56.84",
+      "qty": 5,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "PAPER",
+      "note": ""
+    },
+    "SELL_UPPER": {
+      "side": "SELL",
+      "leg": "SELL_UPPER",
+      "price": "72.40",
+      "qty": 11,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "PAPER",
+      "note": ""
+    }
   }
- }
 }
