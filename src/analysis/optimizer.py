@@ -369,9 +369,12 @@ def run_all():
         "WF-SELECT(과거성과로 leg별 후보 자동선택)": walk_forward(hist, {}, {}, name="WF-SELECT", selector=True),
         "IN-SAMPLE-BEST(전체기간 최적, 사후적합·참고용)": walk_forward(hist, best_price, best_qty, name="IN-SAMPLE"),
     }
+    if market_ok:
+        h2 = {**default_price, "BUY": "BM1_전일종가×(1-과거중앙스프레드)", "SELL_LOWER": "LM1_전일종가×(1+과거중앙스프레드)"}
+        reports["V16-H2(전일종가 중심, 사전고정)"] = walk_forward(hist, h2, default_qty, name="V16-H2")
     rec_idx = next(i for i, h in enumerate(hist) if h["day"] >= date(2026, 11, 24))
     reports_recovery = {
-        k.split("(")[0] + "[회복구간 11/24~]": walk_forward(hist, default_price if "V16" in k else best_price,
+        k.split("(")[0] + "[회복구간 11/24~]": walk_forward(hist, (h2 if "H2" in k else default_price) if "V16" in k else best_price,
                                                          default_qty if "V16" in k else best_qty,
                                                          start_idx=rec_idx, name=k, selector="WF-SELECT" in k)
         for k in reports}

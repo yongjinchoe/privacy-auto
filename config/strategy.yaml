@@ -1,5 +1,5 @@
 # PRIVACY AUTO 전략 설정 (모든 값은 관측 기반 "가설"이며 확정 공식이 아님)
-strategy_version: "V16-H1"     # 변경 시 반드시 버전을 올릴 것 (VALIDATION 시트에 버전별 기록)
+strategy_version: "V16-H2"     # H2: 회복모드 중심가격을 전일 종가로 변경 (2026-12-08 시세 검증 결과)     # 변경 시 반드시 버전을 올릴 것 (VALIDATION 시트에 버전별 기록)
 symbol: SOXL
 account_type: PAPER            # REFERENCE | PAPER | LIVE  (계좌 혼용 금지)
 
@@ -31,10 +31,10 @@ normal:
   sell_target_holding_ratio: "0.09"
 
 recovery:
-  center_price: LAST_FILL      # LAST_FILL | PREV_CLOSE | WEIGHTED  (12/8 관측: 전일 체결가 대칭)
+  center_price: PREV_CLOSE     # LAST_FILL | PREV_CLOSE | WEIGHTED  (시세 검증: 전일종가 기준 MAPE 0.8% vs 체결가 기준 1.4~4.8%)
   weighted_close_weight: "0.5"
-  buy_spread_pct: "0.038"      # 중심가 대비 매수 할인 (12/8 관측 약 3.8%)
-  sell_spread_pct: "0.038"     # 중심가 대비 하단 매도 할증
+  buy_spread_pct: "0.036"      # 전일종가 대비 매수 할인 중앙값 (11/11~12/08, 일별 2.4~6.8% 변동)
+  sell_spread_pct: "0.037"     # 전일종가 대비 하단 매도 할증 중앙값 (일별 2.2~6.7% 변동)
   spread_model: FIXED          # FIXED | ATR  (ATR은 시세 데이터 필요)
   atr_multiplier: "0.5"
   buy_qty_model: FIXED_BUDGET  # FIXED_BUDGET | CASH_RATIO | PREV_SELL_PROCEEDS

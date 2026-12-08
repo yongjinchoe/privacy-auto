@@ -60,6 +60,8 @@ def test_low_cash_never_exceeds_cash(scfg):
 
 
 def test_recovery_symmetric_around_last_fill(scfg):
+    scfg["recovery"]["center_price"] = "LAST_FILL"
+    scfg["recovery"]["buy_spread_pct"] = scfg["recovery"]["sell_spread_pct"] = "0.038"
     fills = [Fill(date(2026, 12, 7), "BUY", D("33.11"), 5)]
     prev = {"SELL_UPPER": OrderIntent("SELL", "SELL_UPPER", D("72.62"), 11),
             "SELL_MIDDLE": OrderIntent("SELL", "SELL_MIDDLE", D("57.03"), 5)}
@@ -71,19 +73,29 @@ def test_recovery_symmetric_around_last_fill(scfg):
 
 
 def test_recovery_buy_capped_by_cash(scfg):
+    scfg["recovery"]["center_price"] = "LAST_FILL"
     fills = [Fill(date(2026, 12, 7), "BUY", D("33.11"), 5)]
     out = RecoveryStrategy(scfg).generate(ctx(scfg, cash="40", fills=fills))
     buys = [i for i in out if i.side == "BUY"]
     assert buys and buys[0].qty == 1 and buys[0].amount <= D(40)
 
 
+def test_recovery_prev_close_center(scfg):
+    out = {i.leg: i for i in RecoveryStrategy(scfg).generate(ctx(scfg, close=D("33.36")))}
+    assert out["BUY"].price == round_buy_price(D("33.36") * (1 - D(scfg["recovery"]["buy_spread_pct"])))
+    with pytest.raises(MissingDataError):
+        RecoveryStrategy(scfg).generate(ctx(scfg, close=None))
+
+
 def test_depleted_has_no_buy(scfg):
+    scfg["recovery"]["center_price"] = "LAST_FILL"
     fills = [Fill(date(2026, 11, 17), "BUY", D("46.88"), 1)]
     out = DepletedStrategy(scfg).generate(ctx(scfg, d=date(2026, 11, 18), cash="9.46", fills=fills))
     assert all(i.side == "SELL" for i in out)
 
 
 def test_sells_never_exceed_holding(scfg):
+    scfg["recovery"]["center_price"] = "LAST_FILL"
     fills = [Fill(date(2026, 12, 7), "BUY", D("33.11"), 5)]
     prev = {"SELL_UPPER": OrderIntent("SELL", "SELL_UPPER", D("72.62"), 11),
             "SELL_MIDDLE": OrderIntent("SELL", "SELL_MIDDLE", D("57.03"), 5)}
