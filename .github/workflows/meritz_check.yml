@@ -1,0 +1,39 @@
+name: meritz_check
+# 수동 실행: ① 메리츠 공식 API 명세 다운로드 + 해외주식/VWAP 항목 추출 ② (Secrets 등록 시) 토큰 발급만 시험. 주문·조회 없음.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: privacy-auto-state
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: download official spec
+        run: |
+          mkdir -p docs/meritz_spec out
+          curl -fsSL -o docs/meritz_spec/api_spec.json https://openapi.imeritz.com/api-spec/download/json || echo "JSON 다운로드 실패"
+          curl -fsSL -o docs/meritz_spec/api_spec.xlsx https://openapi.imeritz.com/api-spec/download/excel || echo "Excel 다운로드 실패"
+          ls -la docs/meritz_spec
+          python scripts/verify_meritz_spec.py docs/meritz_spec/api_spec.json > out/meritz_spec_report.txt 2>&1 || true
+          head -c 3000 out/meritz_spec_report.txt
+      - name: token issuance only
+        env:
+          MERITZ_APP_KEY: ${{ secrets.MERITZ_APP_KEY }}
+          MERITZ_APP_SECRET: ${{ secrets.MERITZ_APP_SECRET }}
+          MERITZ_MAC_ADDRESS: ${{ secrets.MERITZ_MAC_ADDRESS }}
+        run: python scripts/meritz_auth_check.py | tee out/meritz_auth_check.txt
+      - name: persist
+        if: always()
+        run: |
+          git config user.name "privacy-auto-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/meritz_spec out/meritz_spec_report.txt out/meritz_auth_check.txt 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "meritz check $(date -u +%F)" && git push)

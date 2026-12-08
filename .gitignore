@@ -6,4 +6,4 @@ __pycache__/
 *.pyc
 state/*.tmp
 state/LIVE_APPROVED
-docs/meritz_api_spec.json
+docs/meritz_api_spec.json.local
