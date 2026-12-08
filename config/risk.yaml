@@ -10,7 +10,7 @@ max_order_qty: 200
 min_cash_reserve_usd: "0"
 max_holding_qty: 2000
 max_price_deviation_pct: "0.25"   # 기준가 대비 주문가 괴리 한도 (이상치 차단)
-max_quote_age_minutes: 1440       # 시세 데이터 최대 허용 경과 시간 (전일 종가 기준)
+max_quote_age_minutes: 4800       # 종가 이후 최대 경과 시간(주말·연휴 포함 약 3.3일). 별도로 직전 거래일 종가가 아니면 차단
 order_type: LIMIT_VWAP            # 다른 주문유형으로 대체 금지
 allow_order_type_fallback: false  # 반드시 false
 # 예약주문 제출 허용 시간대(한국시간). 메리츠 해외 예약주문 접수 가능 시간은 공식 확인 전이므로 보수적으로 설정.

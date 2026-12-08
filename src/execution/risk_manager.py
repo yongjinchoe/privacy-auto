@@ -25,6 +25,7 @@ class RiskContext:
     today_buy_amount: object = D(0)    # 당일 이미 접수된 매수 금액
     balance_matched: bool = True       # 대사 결과
     auth_ok: bool = True
+    quote_asof: date | None = None     # 기준 시세(종가) 일자. 직전 거래일보다 오래되면 차단
 
 
 class RiskManager:
@@ -56,6 +57,8 @@ class RiskManager:
             raise RiskViolation("기준 시세 없음 → 추정 주문 금지")
         if ctx.quote_time is None:
             raise RiskViolation("시세 시각 없음")
+        if ctx.quote_asof is not None and ctx.quote_asof < cal.prev_trading_day(ctx.trade_date):
+            raise RiskViolation(f"오래된 시세 사용 차단 (기준일 {ctx.quote_asof}, 필요 {cal.prev_trading_day(ctx.trade_date)})")
         age_min = (now - ctx.quote_time).total_seconds() / 60
         if age_min > float(c["max_quote_age_minutes"]):
             raise RiskViolation(f"오래된 시세 사용 차단 ({age_min:.0f}분 경과)")

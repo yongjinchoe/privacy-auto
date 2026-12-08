@@ -1,4 +1,4 @@
-# PRIVACY AUTO (전략 버전 V16-H1)
+# PRIVACY AUTO (전략 버전 V16-H2)
 
 라오어 무한매수법 PRIVACY 원본계좌의 **관측 주문·체결 데이터로 역산한 가설 로직**을 Python 결정론 엔진으로 구현한 SOXL 자동매매 시스템입니다.
 비공개 원본 로직을 복제한 것이 아니며, 모든 공식은 `config/strategy.yaml` 에서 바꿀 수 있는 가설입니다.
@@ -10,7 +10,7 @@
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q          # 59개 테스트
+python -m pytest -q          # 62개 테스트
 ```
 
 ## 2. 계좌 분리
@@ -42,6 +42,14 @@ python -m src.main resume                                          # Kill Switch
 ```
 
 종료코드: 0 정상, 2 데이터·설정 누락으로 중단, 3 주문 접수 불명확, 4 대사 불일치, 1 기타 오류.
+
+### 분석 스크립트
+```bash
+python scripts/qty_formula_search.py                              # 수량 공식 탐색 + leave-one-out 과적합 점검
+python scripts/paper_replay.py 2026-11-11 2026-12-07 OPTIMISTIC   # PAPER 통합 실행(실제 CLI 경로, 임시 폴더)
+python scripts/verify_meritz_spec.py docs/meritz_api_spec.json    # 메리츠 공식 명세 검사
+```
+GitHub Actions 의 `analysis` 워크플로(수동 실행)가 시세 수집·가설 검증·백테스트를 돌리고 결과를 `out/` 에 커밋합니다.
 
 ## 4. 데이터 규칙
 

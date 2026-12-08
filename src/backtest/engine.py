@@ -62,7 +62,7 @@ def _apply(st: BTState, side, qty, price, fee_rate, d, lot_target=None):
 
 # ------------------------------------------------------------------ 정책
 def policy_buy_hold(st, prev, d, p, first):
-    if first:
+    if st.qty == 0 and st.cash > D(prev["close"]) * 2:   # 체결될 때까지 매일 재시도
         q = int((st.cash / D(prev["close"])).to_integral_value(rounding="ROUND_DOWN"))
         return [("BUY", D(prev["close"]) * D("1.05"), q)]
     return []

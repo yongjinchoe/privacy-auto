@@ -22,7 +22,7 @@
 ## D. 메리츠 Open API (실주문 전 필수, 이 순서 지키기)
 - [ ] 12. openapi.imeritz.com 에서 Open API 신청, App Key/Secret 발급 (해외주식 권한 포함 여부 확인)
 - [ ] 13. 명세 JSON 다운로드 → `docs/meritz_api_spec.json` 저장 → `python scripts/verify_meritz_spec.py` 실행 결과 공유 (제가 엔드포인트 설정을 채워 드릴 수 있습니다)
-- [ ] 14. 메리츠 고객센터/Q&A 로 확인: ① 해외주식 LIMIT VWAP 일반·예약주문 지원 여부와 코드값 ② 1~4주 소량 가능 여부 ③ 예약주문 접수 시간 ④ `mac_address` 를 등록 PC와 대조하는지 ⑤ 해외 IP(GitHub Actions)·클라우드에서 호출 허용 여부 ⑥ 부분체결·미체결 처리
+- [ ] 14. 메리츠 고객센터/Q&A 로 확인: ① 해외주식 LIMIT VWAP 일반·예약주문 지원 여부와 코드값 ② 1~4주 소량 가능 여부 ③ 예약주문 접수 시간 ④ `mac_address` 를 등록 PC와 대조하는지 ⑤-1 **LIMIT VWAP 체결가의 VWAP 산출 구간**(주문 시점 이후인지, 정규장 전체인지, 프리·애프터 포함 여부. 기록 체결가가 정규장 전체 VWAP 과 최대 5% 다름) ⑤ 해외 IP(GitHub Actions)·클라우드에서 호출 허용 여부 ⑥ 부분체결·미체결 처리
 - [ ] 15. 조회 전용으로 먼저 테스트: 로컬 PC에서 `.env` 설정 후 `python -m src.main balance --account LIVE`
 - [ ] 16. GitHub Actions 에서도 조회가 되는지 확인 (안 되면 Windows 작업 스케줄러 방식으로 전환)
 - [ ] 17. 실계좌 수동 대사 1주일 이상 (예측 vs 실제 체결, 잔고 일치)

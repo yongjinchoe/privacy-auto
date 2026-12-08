@@ -44,6 +44,7 @@ def test_ok(rm):
     ({"balance_matched": False}, [buy()], "잔고 불일치"),
     ({"auth_ok": False}, [buy()], "인증"),
     ({}, [buy("20.00")], "이상치"),
+    ({"quote_asof": date(2026, 12, 4)}, [buy()], "오래된"),
     ({}, [buy("31.855")], "호가단위"),
     ({}, [buy(), buy()], "중복"),
     ({}, [OrderIntent("BUY", "BUY", D("31.85"), 1, account_type="LIVE")], "계좌"),

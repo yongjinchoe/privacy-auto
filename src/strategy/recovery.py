@@ -113,6 +113,12 @@ class RecoveryStrategy(Strategy):
             if upper_price is None:
                 return None
             price = round_price(upper_price * D(r["middle_upper_ratio"]))
+        elif m == "PREV_RATIO":
+            # 직전 (중단/상단) 비율을 유지하며 상단과 함께 하향 (walk-forward 최선 후보 M2)
+            up_prev = ctx.prev_orders.get("SELL_UPPER")
+            if upper_price is None or up_prev is None:
+                return None
+            price = round_price(upper_price * D(prev.price) / D(up_prev.price))
         elif m == "LINEAR":
             price = round_price(D(prev.price) - D(r["middle_linear_decay"]))
         else:

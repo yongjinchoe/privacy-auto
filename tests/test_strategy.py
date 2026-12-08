@@ -143,3 +143,12 @@ def test_calendar():
     assert cal.is_trading_day(date(2026, 12, 8))
     assert cal.is_dst(date(2026, 7, 1)) and not cal.is_dst(date(2026, 12, 8))
     assert cal.next_trading_day(date(2026, 11, 25)) == date(2026, 11, 27)
+
+
+def test_middle_prev_ratio(scfg):
+    scfg["recovery"]["center_price"] = "LAST_FILL"
+    fills = [Fill(date(2026, 12, 7), "BUY", D("33.11"), 5)]
+    prev = {"SELL_UPPER": OrderIntent("SELL", "SELL_UPPER", D("72.62"), 11),
+            "SELL_MIDDLE": OrderIntent("SELL", "SELL_MIDDLE", D("57.03"), 5)}
+    out = {i.leg: i for i in RecoveryStrategy(scfg).generate(ctx(scfg, fills=fills, prev=prev))}
+    assert out["SELL_MIDDLE"].price == D("56.91")   # 실제 56.89

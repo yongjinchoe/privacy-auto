@@ -158,7 +158,7 @@ def _risk_check(ctx, intents, cfg, store, now=None):
     ref = ctx.market.prev_close or (ctx.last_fill().price if ctx.last_fill() else None)
     qt = quote_time_for(ctx.market.asof) if ctx.market.asof else (
         datetime.combine(ctx.last_fill().trade_date, time(21), timezone.utc) if ctx.last_fill() else None)
-    rc = RiskContext(ctx.trade_date, ctx.account, ref, qt)
+    rc = RiskContext(ctx.trade_date, ctx.account, ref, qt, quote_asof=ctx.market.asof)
     return rm, rm.check(intents, rc, now=now), risk
 
 

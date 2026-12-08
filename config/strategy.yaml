@@ -49,7 +49,7 @@ recovery:
   upper_sell_qty_model: CARRY   # 실제 계좌에 11주 고정 적용 금지 → 초기값은 계좌별로 설정
   upper_decay_factor: "0.999"
   upper_weekday_rule: MON_HOLD_TUE_DOUBLE  # DAILY | MON_HOLD_TUE_DOUBLE
-  middle_decay_model: RATIO_OF_UPPER       # RATIO_OF_UPPER | LINEAR | RECENT_AVG
+  middle_decay_model: PREV_RATIO           # PREV_RATIO(직전 중단/상단 비율 유지) | RATIO_OF_UPPER | LINEAR
   middle_upper_ratio: "0.786"
   middle_linear_decay: "0.12"
 

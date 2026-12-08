@@ -1,0 +1,466 @@
+{
+ "scenario": "CONSERVATIVE",
+ "days": [
+  {
+   "date": "2026-11-11",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "54.04x3",
+    "SELL_LOWER": "58.14x4",
+    "SELL_MIDDLE": "65.35x6",
+    "SELL_UPPER": "76.79x11"
+   },
+   "after": {
+    "cash": "1120.66",
+    "qty": 105,
+    "avg_price": "100.862",
+    "asof": "2026-11-12"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-11-12",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "63.65x2",
+    "SELL_LOWER": "68.48x4",
+    "SELL_MIDDLE": "65.28x6",
+    "SELL_UPPER": "76.71x11"
+   },
+   "after": {
+    "cash": "1120.66",
+    "qty": 105,
+    "avg_price": "100.862",
+    "asof": "2026-11-13"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-11-13",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "63.17x2",
+    "SELL_LOWER": "67.96x4",
+    "SELL_MIDDLE": "65.21x6",
+    "SELL_UPPER": "76.63x11"
+   },
+   "after": {
+    "cash": "994.32",
+    "qty": 107,
+    "avg_price": "100.157",
+    "asof": "2026-11-16"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-11-16",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "56.22x3",
+    "SELL_LOWER": "60.48x2",
+    "SELL_MIDDLE": "65.21x6",
+    "SELL_UPPER": "76.63x11"
+   },
+   "after": {
+    "cash": "825.66",
+    "qty": 110,
+    "avg_price": "98.959",
+    "asof": "2026-11-17"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-11-17",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "47.00x3",
+    "SELL_LOWER": "50.57x3",
+    "SELL_MIDDLE": "65.08x6",
+    "SELL_UPPER": "76.48x11"
+   },
+   "after": {
+    "cash": "825.66",
+    "qty": 110,
+    "avg_price": "98.959",
+    "asof": "2026-11-18"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-11-18",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "47.30x3",
+    "SELL_LOWER": "50.89x3",
+    "SELL_MIDDLE": "65.01x6",
+    "SELL_UPPER": "76.40x11"
+   },
+   "after": {
+    "cash": "825.66",
+    "qty": 110,
+    "avg_price": "98.959",
+    "asof": "2026-11-19"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-11-19",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "47.48x3",
+    "SELL_LOWER": "51.09x3",
+    "SELL_MIDDLE": "64.94x6",
+    "SELL_UPPER": "76.32x11"
+   },
+   "after": {
+    "cash": "825.66",
+    "qty": 110,
+    "avg_price": "98.959",
+    "asof": "2026-11-20"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-11-20",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "43.66x4",
+    "SELL_LOWER": "46.98x3",
+    "SELL_MIDDLE": "64.87x6",
+    "SELL_UPPER": "76.24x11"
+   },
+   "after": {
+    "cash": "651.02",
+    "qty": 114,
+    "avg_price": "97.019",
+    "asof": "2026-11-23"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-11-23",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "29.76x6",
+    "SELL_LOWER": "32.03x4",
+    "SELL_MIDDLE": "64.87x6",
+    "SELL_UPPER": "76.24x11"
+   },
+   "after": {
+    "cash": "779.14",
+    "qty": 110,
+    "avg_price": "97.019",
+    "asof": "2026-11-24"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-11-24",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "41.65x4",
+    "SELL_LOWER": "44.81x4",
+    "SELL_MIDDLE": "64.74x6",
+    "SELL_UPPER": "76.09x11"
+   },
+   "after": {
+    "cash": "612.54",
+    "qty": 114,
+    "avg_price": "95.076",
+    "asof": "2026-11-25"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-11-25",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "31.42x5",
+    "SELL_LOWER": "33.81x4",
+    "SELL_MIDDLE": "64.67x6",
+    "SELL_UPPER": "76.01x11"
+   },
+   "after": {
+    "cash": "612.54",
+    "qty": 114,
+    "avg_price": "95.076",
+    "asof": "2026-11-27"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-11-27",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "30.86x5",
+    "SELL_LOWER": "33.21x4",
+    "SELL_MIDDLE": "64.60x6",
+    "SELL_UPPER": "75.93x11"
+   },
+   "after": {
+    "cash": "745.38",
+    "qty": 110,
+    "avg_price": "95.076",
+    "asof": "2026-11-30"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-11-30",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "35.25x5",
+    "SELL_LOWER": "37.93x4",
+    "SELL_MIDDLE": "64.60x6",
+    "SELL_UPPER": "75.93x11"
+   },
+   "after": {
+    "cash": "897.10",
+    "qty": 106,
+    "avg_price": "95.076",
+    "asof": "2026-12-01"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-12-01",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "38.17x4",
+    "SELL_LOWER": "41.07x4",
+    "SELL_MIDDLE": "64.47x6",
+    "SELL_UPPER": "75.78x11"
+   },
+   "after": {
+    "cash": "1061.38",
+    "qty": 102,
+    "avg_price": "95.076",
+    "asof": "2026-12-02"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-12-02",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "44.02x4",
+    "SELL_LOWER": "47.36x4",
+    "SELL_MIDDLE": "64.40x6",
+    "SELL_UPPER": "75.70x11"
+   },
+   "after": {
+    "cash": "885.30",
+    "qty": 106,
+    "avg_price": "93.149",
+    "asof": "2026-12-03"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-12-03",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "40.58x4",
+    "SELL_LOWER": "43.66x4",
+    "SELL_MIDDLE": "64.33x6",
+    "SELL_UPPER": "75.62x11"
+   },
+   "after": {
+    "cash": "1059.94",
+    "qty": 102,
+    "avg_price": "93.149",
+    "asof": "2026-12-04"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-12-04",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "45.90x3",
+    "SELL_LOWER": "49.39x4",
+    "SELL_MIDDLE": "64.26x6",
+    "SELL_UPPER": "75.54x11"
+   },
+   "after": {
+    "cash": "922.24",
+    "qty": 105,
+    "avg_price": "91.799",
+    "asof": "2026-12-07"
+   },
+   "err": []
+  },
+  {
+   "date": "2026-12-07",
+   "rc": [
+    0,
+    0
+   ],
+   "orders": {
+    "BUY": "36.82x4",
+    "SELL_LOWER": "39.62x3",
+    "SELL_MIDDLE": "64.26x6",
+    "SELL_UPPER": "75.54x11"
+   },
+   "after": {
+    "cash": "774.96",
+    "qty": 109,
+    "avg_price": "89.781",
+    "asof": "2026-12-08"
+   },
+   "err": []
+  }
+ ],
+ "fills": [
+  {
+   "trade_date": "2026-11-11",
+   "side": "SELL",
+   "price": "58.14",
+   "qty": 4,
+   "status": "SIM_CONSERVATIVE"
+  },
+  {
+   "trade_date": "2026-11-11",
+   "side": "SELL",
+   "price": "65.35",
+   "qty": 6,
+   "status": "SIM_CONSERVATIVE"
+  },
+  {
+   "trade_date": "2026-11-13",
+   "side": "BUY",
+   "price": "63.17",
+   "qty": 2,
+   "status": "SIM_CONSERVATIVE"
+  },
+  {
+   "trade_date": "2026-11-16",
+   "side": "BUY",
+   "price": "56.22",
+   "qty": 3,
+   "status": "SIM_CONSERVATIVE"
+  },
+  {
+   "trade_date": "2026-11-20",
+   "side": "BUY",
+   "price": "43.66",
+   "qty": 4,
+   "status": "SIM_CONSERVATIVE"
+  },
+  {
+   "trade_date": "2026-11-23",
+   "side": "SELL",
+   "price": "32.03",
+   "qty": 4,
+   "status": "SIM_CONSERVATIVE"
+  },
+  {
+   "trade_date": "2026-11-24",
+   "side": "BUY",
+   "price": "41.65",
+   "qty": 4,
+   "status": "SIM_CONSERVATIVE"
+  },
+  {
+   "trade_date": "2026-11-27",
+   "side": "SELL",
+   "price": "33.21",
+   "qty": 4,
+   "status": "SIM_CONSERVATIVE"
+  },
+  {
+   "trade_date": "2026-11-30",
+   "side": "SELL",
+   "price": "37.93",
+   "qty": 4,
+   "status": "SIM_CONSERVATIVE"
+  },
+  {
+   "trade_date": "2026-12-01",
+   "side": "SELL",
+   "price": "41.07",
+   "qty": 4,
+   "status": "SIM_CONSERVATIVE"
+  },
+  {
+   "trade_date": "2026-12-02",
+   "side": "BUY",
+   "price": "44.02",
+   "qty": 4,
+   "status": "SIM_CONSERVATIVE"
+  },
+  {
+   "trade_date": "2026-12-03",
+   "side": "SELL",
+   "price": "43.66",
+   "qty": 4,
+   "status": "SIM_CONSERVATIVE"
+  },
+  {
+   "trade_date": "2026-12-04",
+   "side": "BUY",
+   "price": "45.90",
+   "qty": 3,
+   "status": "SIM_CONSERVATIVE"
+  },
+  {
+   "trade_date": "2026-12-07",
+   "side": "BUY",
+   "price": "36.82",
+   "qty": 4,
+   "status": "SIM_CONSERVATIVE"
+  }
+ ],
+ "saved_predictions": 18
+}
