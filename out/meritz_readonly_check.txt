@@ -1,0 +1,6 @@
+[OK] 토큰 발급: 성공(길이 411)
+[OK] 미국 장운영(한국시간): {'ovrs_stck_mrkt_tr_cls_code': '01', 'ovrs_mkop_cls_code': '004', 'mrkt_begn_time': '2330', 'mrkt_fin_time': '0600'}
+[OK] SOXL 시세 거래소 후보(코드→현재가): {'AX': '34.1500'}
+[OK] USD 주문가능금액: 2401.0100
+[OK] SOXL 잔고·USD 예수금: {'qty': 241, 'avg_price': Decimal('63.612100'), 'exchange_vendor': '0066', 'usd_deposit': Decimal('322.200'), 'usd_estimated': Decimal('2719.510')}
+[OK] 활성 예약주문 건수: 0
