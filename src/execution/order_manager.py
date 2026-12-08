@@ -24,6 +24,9 @@ class SubmitResult:
     message: str = ""
 
 
+RETRYABLE = ("ERROR", "REJECTED")
+
+
 class OrderManager:
     def __init__(self, broker, store: StateStore, live: bool, account_type: str):
         self.broker = broker
@@ -47,7 +50,9 @@ class OrderManager:
             if not self.live:
                 results.append(SubmitResult(intent, key, "DRY_RUN", message="모의 주문(미제출)"))
                 continue
-            if key in self._submitted():
+            prev = self._submitted().get(key)
+            # 증권사가 명확히 거절/오류 응답한 주문은 접수되지 않았으므로 재제출 허용 (응답 불명 건은 계속 차단)
+            if prev is not None and prev.get("status") not in RETRYABLE:
                 results.append(SubmitResult(intent, key, "DUPLICATE_SKIPPED", self._submitted()[key].get("no"),
                                             "이미 제출된 주문"))
                 continue

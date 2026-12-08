@@ -6,6 +6,7 @@ name: daily_pipeline
 #   KST 13:00 예약주문 제출  = UTC 04:00
 #   KST 13:30 접수 확인      = UTC 04:30
 #   KST 15:30 오류 재점검    = UTC 06:30
+#   KST 18:30 예비 제출      = UTC 09:30 (13:00 제출이 거절/오류일 때만)
 # 예약 실행은 config/automation.yaml enabled: true 일 때만 동작. 실주문은 risk.yaml·승인파일 잠금이 별도로 적용.
 # 긴급 정지: 저장소 Variables 에 LIVE_ENABLED=false 를 넣거나 state/KILL_SWITCH 파일 생성 (python -m src.main stop).
 on:
@@ -15,10 +16,11 @@ on:
     - cron: "0 4 * * 1-5"
     - cron: "30 4 * * 1-5"
     - cron: "30 6 * * 1-5"
+    - cron: "30 9 * * 1-5"
   workflow_dispatch:
     inputs:
       step:
-        description: "fills | predict | submit | confirm | recheck"
+        description: "fills | predict | submit | confirm | recheck | submit_late"
         required: true
         default: "predict"
 concurrency:

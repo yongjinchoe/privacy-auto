@@ -72,6 +72,7 @@ DRY_RUN 기본, Kill Switch, 주문가능금액·보유수량·일일 매수한�
 | daily_pipeline `submit` | 13:00 (월~금) · UTC 04:00 | 예약주문 제출. 잠금 해제 전에는 DRY_RUN |
 | daily_pipeline `confirm` | 13:30 (월~금) · UTC 04:30 | 제출 기록 vs 증권사 예약주문 대조, 텔레그램 보고 |
 | daily_pipeline `recheck` | 15:30 (월~금) · UTC 06:30 | 오류 재점검. 누락 시 중복방지 검사 후 재제출(실주문 잠금 해제 시에만) |
+| daily_pipeline `submit_late` | 18:30 (월~금) · UTC 09:30 | 예비 제출. 13:00 제출이 증권사 거절/오류로 미접수일 때만 재제출 |
 | tests | push 시 | 단위 테스트 |
 
 예약 실행은 `config/automation.yaml` 의 `enabled: true` 일 때만 동작합니다(기본 꺼짐). 모두 `concurrency: privacy-auto-state` 로 직렬 실행되고, `state/` 는 실행 후 저장소에 커밋되어 러너가 초기화돼도 복원됩니다.

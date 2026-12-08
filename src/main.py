@@ -501,6 +501,21 @@ def _step_confirm(p, args, recheck=False):
     return 5 if problem else 0
 
 
+def _step_submit_late(p, args):
+    acct = load_strategy()["account_type"]
+    sub = [v for v in _store().read(f"submitted_{acct}", {}).values() if v.get("trade_date") == p.us_date.isoformat()]
+    if sub and all(v.get("status") not in ("ERROR", "REJECTED") for v in sub):
+        print(f"{p.us_date} 주문이 이미 접수됨(또는 접수 불명) → 18:30 예비 제출 생략")
+        return 0
+    if not _live_ready():
+        print("실주문 잠금 상태 → 예비 제출 생략")
+        return 0
+    a = argparse.Namespace(**{**vars(args), "account": "LIVE", "date": None, "confirm": "I-APPROVE-LIVE-ORDERS"})
+    rc = cmd_live(a)
+    _step_confirm(p, args)
+    return rc
+
+
 def cmd_step(args):
     from src import scheduler
     name = args.step or scheduler.step_from_cron(os.environ.get("SCHEDULE_CRON"))
@@ -515,11 +530,12 @@ def cmd_step(args):
             from src.notification import telegram
             telegram.send(f"[PRIVACY AUTO] 단계 생략 ⚠\n{p.summary()}")
         return 0
-    if (ROOT / load_risk()["kill_switch_file"]).exists() and name in ("submit", "recheck"):
+    if (ROOT / load_risk()["kill_switch_file"]).exists() and name in ("submit", "recheck", "submit_late"):
         print("Kill Switch 활성 → 주문 단계 중단")
         return 0
     return {"fills": _step_fills, "predict": _step_predict, "submit": _step_submit,
-            "confirm": _step_confirm, "recheck": lambda p, a: _step_confirm(p, a, recheck=True)}[name](p, args)
+            "confirm": _step_confirm, "recheck": lambda p, a: _step_confirm(p, a, recheck=True),
+            "submit_late": _step_submit_late}[name](p, args)
 
 
 COMMANDS = {"predict": lambda a: (cmd_predict(a), 0)[1], "validate": cmd_validate, "backtest": cmd_backtest,
@@ -538,7 +554,7 @@ def main(argv=None):
     ap.add_argument("--start", default="2015-01-01")
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--scenario", default="CONSERVATIVE", choices=["CONSERVATIVE", "OPTIMISTIC", "VWAP_1M"])
-    ap.add_argument("--step", choices=["fills", "predict", "submit", "confirm", "recheck"])
+    ap.add_argument("--step", choices=["fills", "predict", "submit", "confirm", "recheck", "submit_late"])
     ap.add_argument("--init-cash")
     ap.add_argument("--init-qty", type=int, default=0)
     ap.add_argument("--init-avg")

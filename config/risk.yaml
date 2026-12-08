@@ -16,7 +16,7 @@ max_quote_age_minutes: 4800       # 종가 이후 최대 경과 시간(주말·�
 order_type: LIMIT_VWAP            # 다른 주문유형으로 대체 금지
 allow_order_type_fallback: false  # 반드시 false
 # 예약주문 제출 허용 시간대(한국시간). 메리츠 해외 예약주문 접수 가능 시간은 공식 확인 전이므로 보수적으로 설정.
-order_window_kst: ["09:00", "17:00"]
+order_window_kst: ["09:00", "21:00"]   # 18:30 예비 제출 포함
 order_window_verified: true
 # 2026-12-09: 접수 가능 시간은 메리츠 공식 답변 전. 시간 외 제출은 증권사가 거절(오류 응답)하므로 다른 주문유형 대체·재시도 없이
 # 중단·알림만 됨. 13:00 KST 제출이 거절되면 텔레그램으로 알림.

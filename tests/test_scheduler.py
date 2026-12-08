@@ -70,3 +70,26 @@ def test_paper_principal_fixed():
     acct = AccountState("PAPER", D("158.96"), 124, D("85"), None, "CONFIRMED")
     apply_capital(cfg, acct, D("34.15"))
     assert cfg["capital"]["principal_usd"] == "10000" and cfg["recovery"]["buy_budget_usd"] == "180"
+
+
+def test_submit_late_slot():
+    assert scheduler.step_from_cron("30 9 * * 1-5") == "submit_late"   # KST 18:30
+    assert scheduler.plan("submit_late", at("2026-12-09T09:30")).run       # 표준시 개장 23:30 → 22:30 까지 허용
+    assert scheduler.plan("submit_late", at("2026-07-06T09:30")).run       # 서머타임 개장 22:30 → 21:30 까지 허용
+
+
+def test_rejected_order_can_be_retried(tmp_path):
+    from datetime import date
+    from src.data.state_store import StateStore
+    from src.execution.order_manager import OrderManager, client_key
+    from src.strategy.base import OrderIntent
+    from src.broker.mock_broker import MockBroker
+    store = StateStore(tmp_path)
+    it = OrderIntent("BUY", "BUY", D("31.87"), 5, "RECOVERY", "V16-H2", "LIVE")
+    k = client_key(date(2026, 12, 9), "LIVE", it)
+    store.write("submitted_LIVE", {k: {"no": None, "status": "ERROR", "trade_date": "2026-12-09"}})
+    res = OrderManager(MockBroker(), store, live=True, account_type="LIVE").submit_all(date(2026, 12, 9), [it])
+    assert res[0].status == "ACCEPTED"
+    store.write("submitted_LIVE", {k: {"no": None, "status": "UNKNOWN", "trade_date": "2026-12-09"}})
+    res = OrderManager(MockBroker(), store, live=True, account_type="LIVE").submit_all(date(2026, 12, 9), [it])
+    assert res[0].status == "DUPLICATE_SKIPPED"
