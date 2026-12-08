@@ -1,0 +1,5 @@
+approved_by: choe (repository owner)
+approved_at_kst: 2026-12-09T00:09+09:00
+how: decision card "실주문 잠금 해제"
+scope: LIVE 메리츠 계좌, SOXL LIMIT VWAP 예약주문 자동 제출 (daily_pipeline submit/recheck)
+revoke: 이 파일 삭제 또는 risk.yaml dry_run: true

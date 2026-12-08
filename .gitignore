@@ -5,5 +5,4 @@ __pycache__/
 .pytest_cache/
 *.pyc
 state/*.tmp
-state/LIVE_APPROVED
 docs/meritz_api_spec.json.local
