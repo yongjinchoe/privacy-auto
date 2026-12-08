@@ -1,0 +1,4 @@
+# 예약 자동 실행 스위치 (저장소 파일로 관리 → Claude 가 커밋으로 켜고 끌 수 있음)
+# enabled: false 이면 예약 실행은 아무것도 하지 않고 종료. 수동 실행(workflow_dispatch)은 항상 동작.
+# 이 스위치는 DRY_RUN/PAPER 산출만 켭니다. 실주문은 risk.yaml·승인파일 등 별도 잠금이 그대로 적용됩니다.
+enabled: false

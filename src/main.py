@@ -225,7 +225,15 @@ def cmd_paper_settle(args):
     from src.backtest.execution_model import simulate
     from src.data.market_data import fetch_daily
     store = _store()
-    td = date.fromisoformat(args.date)
+    # 기본값: 한국시간 오늘 기준 직전 미국 거래일
+    td = date.fromisoformat(args.date) if args.date else cal.prev_trading_day(datetime.now(cal.SEOUL).date())
+    book_all = store.read("orders_PAPER", {})
+    if td.isoformat() not in book_all:
+        print(f"{td} PAPER 주문 없음 → 체결 반영 생략")
+        return 0
+    if any(f["trade_date"] == td.isoformat() for f in store.read("fills_PAPER", [])):
+        print(f"{td} 이미 체결 반영됨 → 생략 (중복 반영 방지)")
+        return 0
     df = fetch_daily()
     if td not in df.index:
         raise MissingDataError(f"{td} 일봉 없음")

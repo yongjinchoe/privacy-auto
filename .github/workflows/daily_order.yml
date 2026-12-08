@@ -18,16 +18,25 @@ permissions:
   contents: write
 jobs:
   order:
-    # 예약 실행은 repo 변수 AUTOMATION_ENABLED=true 일 때만 (수동 실행은 항상 가능)
-    if: github.event_name == 'workflow_dispatch' || vars.AUTOMATION_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: automation switch
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || grep -q "^enabled: true" config/automation.yaml; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "예약 실행 꺼짐 (config/automation.yaml)"; echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'true'
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
+        if: steps.gate.outputs.run == 'true'
       - name: submit
+        if: steps.gate.outputs.run == 'true'
         env:
           MERITZ_APP_KEY: ${{ secrets.MERITZ_APP_KEY }}
           MERITZ_APP_SECRET: ${{ secrets.MERITZ_APP_SECRET }}
@@ -43,14 +52,14 @@ jobs:
             echo "DRY_RUN (실주문 비활성)"
           fi
       - name: persist state
-        if: always()
+        if: always() && steps.gate.outputs.run == 'true'
         run: |
           git config user.name "privacy-auto-bot"
           git config user.email "actions@users.noreply.github.com"
           git add state/ out/ 2>/dev/null || true
           git diff --cached --quiet || git commit -m "state: order $(date -u +%F)" && git push || true
       - name: notify failure
-        if: failure()
+        if: failure() && steps.gate.outputs.run == 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

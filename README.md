@@ -72,7 +72,7 @@ DRY_RUN 기본, Kill Switch, 주문가능금액·보유수량·일일 매수한�
 | daily_order | 12:45 (월~금) | 기본 DRY_RUN. 실주문은 모든 잠금 해제 + 수동 입력 live 일 때만 |
 | tests | push 시 | 단위 테스트 |
 
-모두 `concurrency: privacy-auto-state` 로 직렬 실행되고, `state/` 는 실행 후 저장소에 커밋되어 러너가 초기화돼도 복원됩니다.
+예약 실행은 `config/automation.yaml` 의 `enabled: true` 일 때만 동작합니다(기본 꺼짐). 모두 `concurrency: privacy-auto-state` 로 직렬 실행되고, `state/` 는 실행 후 저장소에 커밋되어 러너가 초기화돼도 복원됩니다.
 cron 은 UTC 기준이라 미국 서머타임과 무관하게 한국시간 고정입니다. 휴장일은 코드에서 NYSE 규칙으로 판정합니다.
 
 ## 7. Google Sheets / Telegram

@@ -29,11 +29,27 @@ def format_orders(trade_date, mode, account, intents, status, version) -> str:
 def send(text: str, token=None, chat_id=None, session=None) -> bool:
     token = token or os.environ.get("TELEGRAM_BOT_TOKEN")
     chat_id = chat_id or os.environ.get("TELEGRAM_CHAT_ID")
+    import requests
+    s = session or requests
+    if token and not chat_id:
+        chat_id = discover_chat_id(token, s)
     if not token or not chat_id:
         print("[telegram 미설정] " + text)
         return False
-    import requests
-    s = session or requests
     r = s.post(f"https://api.telegram.org/bot{token}/sendMessage",
                json={"chat_id": chat_id, "text": text}, timeout=10)
     return getattr(r, "status_code", 0) == 200
+
+
+def discover_chat_id(token, s=None):
+    """TELEGRAM_CHAT_ID 를 따로 등록하지 않아도 되도록, 봇에게 보낸 최근 메시지의 개인 채팅 ID 를 찾는다.
+    (사용자가 봇에게 /start 를 한 번 보내 두어야 함)"""
+    import requests
+    s = s or requests
+    try:
+        r = s.get(f"https://api.telegram.org/bot{token}/getUpdates", timeout=10)
+        ids = [u["message"]["chat"]["id"] for u in r.json().get("result", [])
+               if "message" in u and u["message"]["chat"].get("type") == "private"]
+        return ids[-1] if ids else None
+    except Exception:
+        return None
