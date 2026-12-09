@@ -83,6 +83,11 @@ def main():
         for line in p.read_text(encoding="utf-8").splitlines():
             d = json.loads(line)["data"]
             preds[(d["trade_date"], d["account"])] = d
+    # LIVE 는 실제 제출 주문장(state/orders_LIVE.json, 교체분 포함)을 우선 사용
+    for td_, legs in (_read("state/orders_LIVE.json", {}) or {}).items():
+        base = preds.get((td_, "LIVE"), {"trade_date": td_, "account": "LIVE", "mode": "RECOVERY"})
+        preds[(td_, "LIVE")] = {**base, "orders": [{**o, "amount": str(round(float(o["price"]) * int(o["qty"]), 2))}
+                                                  for o in legs.values()]}
     days = sorted({k[0] for k in preds})[-10:]
     orows = []
     for (td, acct), d in sorted(preds.items(), reverse=True):
