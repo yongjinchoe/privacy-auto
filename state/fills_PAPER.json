@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "trade_date": "2026-12-09",
+    "side": "SELL",
+    "price": "34.33",
+    "qty": 4,
+    "status": "SIM_CONSERVATIVE"
+  }
+]
