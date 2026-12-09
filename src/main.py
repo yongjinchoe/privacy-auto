@@ -307,8 +307,72 @@ def cmd_live(args):
     from src.execution.order_manager import OrderManager
     res = OrderManager(api, _store(), live=True, account_type="LIVE").submit_all(ctx.trade_date, intents)
     status = "ACCEPTED" if all(x.status in ("ACCEPTED", "DUPLICATE_SKIPPED") for x in res) else "UNKNOWN_HALT"
+    _save_book("LIVE", ctx.trade_date, intents, only_if_missing=True)
     _notify(ctx, mode, intents, status, cfg)
     return 0 if status == "ACCEPTED" else 3
+
+
+def _save_book(acct, td, intents, only_if_missing=False):
+    store = _store()
+    book = store.read(f"orders_{acct}", {})
+    if only_if_missing and td.isoformat() in book:
+        return
+    book[td.isoformat()] = {i.leg: {k: (str(v) if k == "price" else v) for k, v in i.to_dict().items() if k != "amount"}
+                            for i in intents}
+    store.write(f"orders_{acct}", book)
+
+
+def cmd_override(args):
+    """사용자가 승인한 주문으로 당일 LIVE 예약주문 교체: 지정 예약번호 취소 → 지정 주문 제출 (state/override_LIVE.json)."""
+    from src.broker.base import BrokerOrder
+    from src.broker.meritz_api import MeritzAPI
+    from src.execution.order_manager import OrderManager
+    from src.execution.risk_manager import RiskManager
+    risk, cfg = load_risk(), load_strategy()
+    if not (cfg["account_type"] == "LIVE" and RiskManager(risk, cfg).live_allowed() and _in_window(risk)):
+        print("실주문 잠금 또는 허용 시간 밖 → 중단")
+        return 2
+    spec = _store().read("override_LIVE")
+    if not spec or spec.get("done"):
+        print("override_LIVE 없음 또는 이미 처리됨")
+        return 0
+    td = date.fromisoformat(spec["trade_date"])
+    if td != datetime.now(cal.SEOUL).date() or not cal.is_trading_day(td):
+        print(f"override 거래일 {td} 가 오늘(KST)이 아니거나 휴장일 → 중단")
+        return 2
+    api = MeritzAPI(allow_orders=True)
+    store = _store()
+    sub = store.read("submitted_LIVE", {})
+    mine = {v.get("no"): k for k, v in sub.items() if v.get("trade_date") == td.isoformat()}
+    active = {str(r.get("rsev_acpt_srno")): r for r in api.list_reserved(td - timedelta(days=1), td + timedelta(days=1))}
+    for no in spec.get("cancel", []):
+        if no not in mine:
+            print(f"예약 {no} 는 오늘 시스템 제출분이 아님 → 취소하지 않고 중단")
+            return 2
+        if no not in active:
+            print(f"예약 {no} 는 이미 활성 아님 → 취소 생략")
+        else:
+            api.cancel(BrokerOrder(client_key=mine[no], symbol="SOXL", side="", price=D(0), qty=0,
+                                   order_type="LIMIT_VWAP", reserved=True, broker_order_no=no,
+                                   raw={"reserve_date": active[no]["rsev_acpt_date"]}))
+            print(f"예약 {no} 취소")
+        sub[mine[no]]["status"] = "CANCELLED"
+        store.write("submitted_LIVE", sub)
+    intents = [OrderIntent(o["side"], o["leg"], D(o["price"]), int(o["qty"]), cfg["mode"]["manual_mode"],
+                           cfg["strategy_version"], "LIVE", "PRIVACY 주문 수동 지정(사용자 승인)") for o in spec["orders"]]
+    args.account, args.date = "LIVE", td.isoformat()
+    r = cmd_predict(args, save=False)
+    ctx = r[0]
+    _, intents, _ = _risk_check(ctx, intents, cfg, store)
+    res = OrderManager(api, store, live=True, account_type="LIVE").submit_all(td, intents)
+    for x in res:
+        print(x.status, x.intent.leg, x.intent.price, x.intent.qty, x.broker_order_no or "", x.message)
+    _save_book("LIVE", td, intents)
+    spec["done"] = True
+    store.write("override_LIVE", spec)
+    ok = all(x.status in ("ACCEPTED", "DUPLICATE_SKIPPED") for x in res)
+    _notify(ctx, cfg["mode"]["manual_mode"], intents, "ACCEPTED" if ok else "UNKNOWN_HALT", cfg)
+    return 0 if ok else 3
 
 
 def cmd_validate(args):
@@ -473,7 +537,8 @@ def _step_confirm(p, args, recheck=False):
     from src.notification import telegram
     store = _store()
     acct = load_strategy()["account_type"]
-    sub = {k: v for k, v in store.read(f"submitted_{acct}", {}).items() if v.get("trade_date") == p.us_date.isoformat()}
+    sub = {k: v for k, v in store.read(f"submitted_{acct}", {}).items()
+           if v.get("trade_date") == p.us_date.isoformat() and v.get("status") != "CANCELLED"}
     unsure = [k for k, v in sub.items() if v.get("status") in ("SUBMITTING", "UNKNOWN")]
     lines = [p.summary(), f"{acct} 제출 기록 {len(sub)}건" + (f" (접수 불명 {len(unsure)}건 → 수동 확인)" if unsure else "")]
     problem = bool(unsure)
@@ -541,7 +606,7 @@ def cmd_step(args):
 COMMANDS = {"predict": lambda a: (cmd_predict(a), 0)[1], "validate": cmd_validate, "backtest": cmd_backtest,
             "optimize": cmd_optimize, "balance": cmd_balance, "reconcile": cmd_reconcile, "dry-run": cmd_dry_run,
             "paper": cmd_paper, "paper-settle": cmd_paper_settle, "live": cmd_live, "stop": cmd_stop,
-            "resume": cmd_resume, "step": cmd_step}
+            "resume": cmd_resume, "step": cmd_step, "override": cmd_override}
 
 
 def main(argv=None):

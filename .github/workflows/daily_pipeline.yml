@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "fills | predict | submit | confirm | recheck | submit_late"
+        description: "fills | predict | submit | confirm | recheck | submit_late | override(사용자 승인 주문 교체)"
         required: true
         default: "predict"
 concurrency:
@@ -61,7 +61,11 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            python -m src.main step --step "${{ github.event.inputs.step }}"
+            if [ "${{ github.event.inputs.step }}" = "override" ]; then
+              python -m src.main override
+            else
+              python -m src.main step --step "${{ github.event.inputs.step }}"
+            fi
           else
             python -m src.main step
           fi

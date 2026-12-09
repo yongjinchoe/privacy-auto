@@ -61,7 +61,7 @@ def test_live_principal_is_account_total():
     acct = AccountState("LIVE", D("2401.01"), 241, D("63.6121"), None, "CONFIRMED")
     info = apply_capital(cfg, acct, D("34.15"))
     assert D(info["principal_usd"]) == D("10631.16")
-    assert D(cfg["recovery"]["buy_budget_usd"]) == D("191.36")
+    assert D(cfg["recovery"]["buy_budget_usd"]) == D("191.36")  # PRINCIPAL_RATIO 지정 시
     assert privacy_daily_cap(cfg) == D("1833.88")
 
 

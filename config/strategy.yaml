@@ -42,8 +42,8 @@ recovery:
   atr_multiplier: "0.5"
   buy_qty_model: FIXED_BUDGET  # FIXED_BUDGET | CASH_RATIO | PREV_SELL_PROCEEDS
   buy_budget_usd: "180"        # 최근 매수 주문금액 평균 약 180 USD (REFERENCE 관측)
-  # LIVE: PRIVACY 매수금액을 계좌 규모에 비례 적용 (180 / 10000 = 1.8%). 하루 최대 매수는 PRIVACY 룰을 따름
-  buy_budget_by_account: {LIVE: PRINCIPAL_RATIO}
+  # 2026-12-09: LIVE 도 PRIVACY 와 같은 매수금액(180 USD) 사용 (사용자 기대 주문: 5주). 계좌 비례가 필요하면 {LIVE: PRINCIPAL_RATIO}
+  buy_budget_by_account: {}
   buy_budget_principal_ratio: "0.018"
   buy_cash_ratio: "0.5"
   qty_rounding: FLOOR          # FLOOR | CEIL | ROUND
