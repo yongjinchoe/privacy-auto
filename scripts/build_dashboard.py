@@ -108,13 +108,15 @@ def main():
     auto = yaml.safe_load(open(ROOT / "config/automation.yaml", encoding="utf-8"))
     live_on = (not risk["dry_run"]) and risk["live_enabled"] and (ROOT / risk["live_approval_file"]).exists()
     kill = (ROOT / risk["kill_switch_file"]).exists()
+    has_upper = any("SELL_UPPER" in v for v in (_read("state/orders_LIVE.json", {}) or {}).values())
     S = [("s1", "실주문(LIVE)", "중단" if kill else ("켜짐" if live_on else "잠금"),
           "Kill Switch 활성" if kill else "메리츠 LIMIT VWAP 예약주문 자동 제출"),
          ("s2", "일일 자동실행", "켜짐" if auto.get("enabled") else "꺼짐", "08:30 조회 · 12:30 산출 · 13:00 제출 · 13:30 확인 · 15:30 재점검 · 18:30 예비"),
          ("s3", "LIVE 잔고 조회", "완료" if snap else "대기", snap["asof_kst"][:16].replace("T", " ") if snap else "첫 08:30 조회 전"),
          ("s4", "예측 정확도 목표", "미달", "가격 오차 0.97% (목표 0.2%), 수량 일치 62.5% (목표 95%)"),
-         ("s5", "예약 접수 시간", "확인중", "13:00 거절 시 18:30 자동 재제출"),
-         ("s6", "LIVE 상단·중단 매도", "대기", "시작 가격·수량 미설정")]
+         ("s5", "예약 접수 시간", "완료", "낮 시간(13:00대) 접수 확인 (12/09). 거절 시 18:30 자동 재제출"),
+         ("s6", "LIVE 상단·중단 매도", "켜짐" if has_upper else "대기",
+          "전일 주문 이어받기" if has_upper else "시작 가격·수량 미설정")]
     _write("status.csv", ["id", "item", "status", "detail"], S)
     print("dashboard CSV 생성:", OUT, "종가", last["date"], px, datetime.now(timezone.utc).isoformat())
 
