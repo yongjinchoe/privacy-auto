@@ -35,6 +35,12 @@ def main():
             step("USD 주문가능금액", api.get_orderable_cash, out)
             step("SOXL 잔고·USD 예수금", api.get_balance, out)
             step("활성 예약주문 건수", lambda: len(api.list_open_orders()), out)
+            from datetime import date, timedelta
+            keys = ("rsev_acpt_date", "rsev_acpt_srno", "seln_byov_clcd", "ovrs_stck_symb_iscd", "rsev_aspr_tpcd", "odqt",
+                    "ovrs_stck_oder_prc", "oder_rsev_cls_code", "oder_rsev_hour_clcd", "oder_sta_date", "oder_fin_date",
+                    "pros_cls_code", "rsev_cncl_yn", "acml_cntg_qty", "code_vald_val_kor_name")
+            step("예약주문 상세(최근 3일)", lambda: [{k: r.get(k) for k in keys} for r in
+                 api.list_reserved(date.today() - timedelta(days=3), date.today() + timedelta(days=3), only_active=False)], out)
     text = "\n".join(out)
     print(text)
     Path("out").mkdir(exist_ok=True)
