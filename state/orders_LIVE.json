@@ -1,0 +1,44 @@
+{
+  "2026-12-09": {
+    "BUY": {
+      "side": "BUY",
+      "leg": "BUY",
+      "price": "31.61",
+      "qty": 5,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "LIVE",
+      "note": "PRIVACY 주문 수동 지정(사용자 승인)"
+    },
+    "SELL_LOWER": {
+      "side": "SELL",
+      "leg": "SELL_LOWER",
+      "price": "34.28",
+      "qty": 4,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "LIVE",
+      "note": "PRIVACY 주문 수동 지정(사용자 승인)"
+    },
+    "SELL_MIDDLE": {
+      "side": "SELL",
+      "leg": "SELL_MIDDLE",
+      "price": "56.76",
+      "qty": 5,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "LIVE",
+      "note": "PRIVACY 주문 수동 지정(사용자 승인)"
+    },
+    "SELL_UPPER": {
+      "side": "SELL",
+      "leg": "SELL_UPPER",
+      "price": "72.40",
+      "qty": 11,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "LIVE",
+      "note": "PRIVACY 주문 수동 지정(사용자 승인)"
+    }
+  }
+}

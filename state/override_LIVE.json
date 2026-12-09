@@ -1,11 +1,35 @@
 {
   "trade_date": "2026-12-09",
   "approved": "choe 2026-12-09 18:56 KST: '응 교체 ㄱㄱ' (PRIVACY 4건으로 교체)",
-  "cancel": ["44156", "44157"],
+  "cancel": [
+    "44156",
+    "44157"
+  ],
   "orders": [
-    {"side": "BUY", "leg": "BUY", "price": "31.61", "qty": 5},
-    {"side": "SELL", "leg": "SELL_LOWER", "price": "34.28", "qty": 4},
-    {"side": "SELL", "leg": "SELL_MIDDLE", "price": "56.76", "qty": 5},
-    {"side": "SELL", "leg": "SELL_UPPER", "price": "72.40", "qty": 11}
-  ]
+    {
+      "side": "BUY",
+      "leg": "BUY",
+      "price": "31.61",
+      "qty": 5
+    },
+    {
+      "side": "SELL",
+      "leg": "SELL_LOWER",
+      "price": "34.28",
+      "qty": 4
+    },
+    {
+      "side": "SELL",
+      "leg": "SELL_MIDDLE",
+      "price": "56.76",
+      "qty": 5
+    },
+    {
+      "side": "SELL",
+      "leg": "SELL_UPPER",
+      "price": "72.40",
+      "qty": 11
+    }
+  ],
+  "done": true
 }
