@@ -100,9 +100,22 @@ def main():
                 s = sub.get(client_key(date.fromisoformat(td), "LIVE", it))
                 st = {"ACCEPTED": "접수", "REJECTED": "거절", "ERROR": "오류", "UNKNOWN": "접수불명",
                       "SUBMITTING": "접수불명"}.get((s or {}).get("status"), (s or {}).get("status") or "미제출")
+            fq, fp = "", ""
+            if acct == "LIVE" and snap and snap.get("us_date") == td:
+                # 08:30 조회한 전일(미국) 체결내역과 매칭: 매매구분 + 주문가격
+                side = "2" if o["side"] == "BUY" else "1"
+                rows_ = [e for e in snap.get("executions", []) if str(e.get("seln_byov_clcd")) == side
+                         and abs(float(e.get("ovrs_stck_oder_prc") or 0) - float(o["price"])) < 0.005]
+                q = sum(float(e.get("cntg_dqty") or 0) for e in rows_)
+                amt = sum(float(e.get("cntg_camt") or 0) for e in rows_)
+                fq = int(q)
+                fp = round(amt / q, 4) if q else ""
+                if st == "접수":
+                    st = "체결" if q >= int(o["qty"]) else ("부분체결" if q else "미체결")
             orows.append([f"{td}|{acct}|{o['leg']}", td, acct, d["mode"], o["side"], o["leg"], o["price"], o["qty"],
-                          o.get("amount", ""), st])
-    _write("orders.csv", ["id", "trade_date", "account", "mode", "side", "leg", "price", "qty", "amount", "status"], orows)
+                          o.get("amount", ""), st, fq, fp])
+    _write("orders.csv", ["id", "trade_date", "account", "mode", "side", "leg", "price", "qty", "amount", "status",
+                          "filled_qty", "fill_price"], orows)
 
     risk = yaml.safe_load(open(ROOT / "config/risk.yaml", encoding="utf-8"))
     auto = yaml.safe_load(open(ROOT / "config/automation.yaml", encoding="utf-8"))
