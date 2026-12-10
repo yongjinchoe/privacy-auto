@@ -28,5 +28,25 @@
     "no": "70239",
     "status": "ACCEPTED",
     "trade_date": "2026-12-09"
+  },
+  "76ab265444f5333f": {
+    "no": "40925",
+    "status": "ACCEPTED",
+    "trade_date": "2026-12-10"
+  },
+  "60c5eeeb7c686889": {
+    "no": "40926",
+    "status": "ACCEPTED",
+    "trade_date": "2026-12-10"
+  },
+  "35d2519184afce8d": {
+    "no": "40927",
+    "status": "ACCEPTED",
+    "trade_date": "2026-12-10"
+  },
+  "8235ed5b3acd01ff": {
+    "no": "40928",
+    "status": "ACCEPTED",
+    "trade_date": "2026-12-10"
   }
 }
