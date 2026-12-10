@@ -1,9 +1,16 @@
 [
- {
-  "trade_date": "2026-12-09",
-  "side": "SELL",
-  "price": "35.2200",
-  "qty": 4,
-  "status": "BROKER"
- }
+  {
+    "trade_date": "2026-12-09",
+    "side": "SELL",
+    "price": "35.2200",
+    "qty": 4,
+    "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-10",
+    "side": "BUY",
+    "price": "33.8200",
+    "qty": 5,
+    "status": "BROKER"
+  }
 ]
