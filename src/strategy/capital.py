@@ -36,7 +36,14 @@ def apply_capital(cfg: dict, account, ref_price) -> dict:
         cfg["capital"]["principal_usd"] = str(total)
         info["principal_usd"] = str(total)
     r = cfg["recovery"]
-    if (r.get("buy_budget_by_account") or {}).get(acct) == "PRINCIPAL_RATIO":
+    mode_ = (r.get("buy_budget_by_account") or {}).get(acct)
+    if mode_ == "SCALED":
+        # PRIVACY 매수금액 × 계좌 규모 배율 (매도 수량 배율과 동일)
+        f = D(((r.get("sell_qty_scale_by_account") or {}).get(acct) or {}).get("factor", "1"))
+        b = (D(r["buy_budget_usd"]) * f).quantize(D("0.01"))
+        r["buy_budget_usd"] = str(b)
+        info["recovery_buy_budget_usd"] = str(b)
+    elif mode_ == "PRINCIPAL_RATIO":
         b = (D(cfg["capital"]["principal_usd"]) * D(r["buy_budget_principal_ratio"])).quantize(D("0.01"))
         r["buy_budget_usd"] = str(b)
         info["recovery_buy_budget_usd"] = str(b)

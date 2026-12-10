@@ -110,6 +110,7 @@ def test_live_sell_qty_scaled_once():
     s = RecoveryStrategy(cfg)
     assert s.upper(ctx)[1] == 22 and s.middle(ctx, s.upper(ctx)[0])[1] == 10
     assert s.lower_sell_qty(ctx) == 8
+    assert D(cfg["recovery"]["buy_budget_usd"]) == D("356.40")
     ctx2 = StrategyContext(date(2026, 12, 14), acct, ctx.market, cfg,
                            {k: OrderIntent(v.side, v.leg, v.price, 22 if k == "SELL_UPPER" else 10, "RECOVERY", "V16-H2", "LIVE")
                             for k, v in prev.items()}, date(2026, 12, 11), [])

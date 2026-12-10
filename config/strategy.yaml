@@ -42,8 +42,10 @@ recovery:
   atr_multiplier: "0.5"
   buy_qty_model: FIXED_BUDGET  # FIXED_BUDGET | CASH_RATIO | PREV_SELL_PROCEEDS
   buy_budget_usd: "180"        # 최근 매수 주문금액 평균 약 180 USD (REFERENCE 관측)
-  # 2026-12-10 사용자 결정: LIVE 수량을 계좌 규모에 맞춤 → 매수금액 = 계좌 전체 금액 × 1.8%
-  buy_budget_by_account: {LIVE: PRINCIPAL_RATIO}
+  # 2026-12-10 사용자 결정: LIVE 수량을 계좌 규모에 맞춤.
+  # 2026-12-11 수정: 1.8% 는 PRIVACY 2025년 원금(1만달러) 기준이라 현재 PRIVACY 계좌(현금 약 297, 120주)와 안 맞음
+  # → SCALED = PRIVACY 매수금액(180) × 매도와 같은 배율(1.98) ≈ 356 USD
+  buy_budget_by_account: {LIVE: SCALED}
   buy_budget_principal_ratio: "0.018"
   buy_cash_ratio: "0.5"
   qty_rounding: FLOOR          # FLOOR | CEIL | ROUND
