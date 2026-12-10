@@ -500,10 +500,32 @@ def _step_fills(p, args):
         snap = {"asof_kst": p.now_kst.isoformat(), "us_date": p.us_date.isoformat(), "qty": int(b["qty"]),
                 "avg_price": str(b["avg_price"]), "orderable_usd": str(cash), "executions": ex}
         _store().write("live_snapshot", snap)
+        _record_live_fills(p.us_date, ex)
         lines.append(f"LIVE: {b['qty']}주, 평단 {b['avg_price']}, 주문가능 USD {cash}, 체결 {len(ex)}건")
     telegram.send("[PRIVACY AUTO] 체결내역 조회\n" + "\n".join(lines))
     print("\n".join(lines))
     return 0
+
+
+def _record_live_fills(us_date, executions):
+    """증권사 체결내역 → state/fills_LIVE.json (하단 매도 수량 = 직전 매수 체결 수량 규칙에 사용). 같은 날 중복 기록 안 함."""
+    store = _store()
+    fills = store.read("fills_LIVE", [])
+    if any(f["trade_date"] == us_date.isoformat() for f in fills):
+        return
+    agg = {}
+    for e in executions or []:
+        side = "BUY" if str(e.get("seln_byov_clcd")) == "2" else "SELL"
+        q, amt = D(str(e.get("cntg_dqty") or 0)), D(str(e.get("cntg_camt") or 0))
+        if q <= 0:
+            continue
+        a = agg.setdefault(side, [D(0), D(0)])
+        a[0] += q
+        a[1] += amt
+    for side, (q, amt) in agg.items():
+        fills.append({"trade_date": us_date.isoformat(), "side": side, "price": str((amt / q).quantize(D("0.0001"))),
+                      "qty": int(q), "status": "BROKER"})
+    store.write("fills_LIVE", fills)
 
 
 def _accounts_for_steps():

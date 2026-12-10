@@ -93,3 +93,24 @@ def test_rejected_order_can_be_retried(tmp_path):
     store.write("submitted_LIVE", {k: {"no": None, "status": "UNKNOWN", "trade_date": "2026-12-09"}})
     res = OrderManager(MockBroker(), store, live=True, account_type="LIVE").submit_all(date(2026, 12, 9), [it])
     assert res[0].status == "DUPLICATE_SKIPPED"
+
+
+def test_live_sell_qty_scaled_once():
+    from datetime import date
+    from src.core.config import load_strategy
+    from src.strategy.base import MarketSnapshot, OrderIntent, StrategyContext
+    from src.strategy.recovery import RecoveryStrategy
+    cfg = load_strategy(); cfg["account_type"] = "LIVE"
+    acct = AccountState("LIVE", D("2860.77"), 237, D("63.6121"), date(2026, 12, 11), "CONFIRMED")
+    prev = {"SELL_UPPER": OrderIntent("SELL", "SELL_UPPER", D("72.33"), 11, "RECOVERY", "V16-H2", "LIVE"),
+            "SELL_MIDDLE": OrderIntent("SELL", "SELL_MIDDLE", D("56.71"), 5, "RECOVERY", "V16-H2", "LIVE")}
+    ctx = StrategyContext(date(2026, 12, 11), acct, MarketSnapshot(asof=date(2026, 12, 10), prev_close=D("35")), cfg,
+                          prev, date(2026, 12, 10), [])
+    apply_capital(cfg, acct, D("35"))
+    s = RecoveryStrategy(cfg)
+    assert s.upper(ctx)[1] == 22 and s.middle(ctx, s.upper(ctx)[0])[1] == 10
+    assert s.lower_sell_qty(ctx) == 8
+    ctx2 = StrategyContext(date(2026, 12, 14), acct, ctx.market, cfg,
+                           {k: OrderIntent(v.side, v.leg, v.price, 22 if k == "SELL_UPPER" else 10, "RECOVERY", "V16-H2", "LIVE")
+                            for k, v in prev.items()}, date(2026, 12, 11), [])
+    assert s.upper(ctx2)[1] == 22 and s.middle(ctx2, s.upper(ctx2)[0])[1] == 10   # 두 번 곱하지 않음

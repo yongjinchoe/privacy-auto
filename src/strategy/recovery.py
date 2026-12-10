@@ -81,12 +81,26 @@ class RecoveryStrategy(Strategy):
         afford = affordable_qty(ctx.account.cash, price, D(cap.get("fee_rate", "0")), D(cap.get("cash_buffer_usd", "0")))
         return min(q, afford)
 
+    def _scale(self, ctx):
+        sc = (self.config["recovery"].get("sell_qty_scale_by_account") or {}).get(ctx.account.account_type)
+        return sc
+
+    def _carry_qty(self, ctx, prev_qty):
+        sc = self._scale(ctx)
+        if sc and ctx.prev_order_date and ctx.prev_order_date < date.fromisoformat(sc["from_date"]):
+            return max(1, int((D(prev_qty) * D(sc["factor"])).to_integral_value(rounding="ROUND_HALF_UP")))
+        return prev_qty
+
     def lower_sell_qty(self, ctx):
         r = self.config["recovery"]
         m = r["lower_sell_qty_model"]
         if m == "LAST_BUY_FILL":
             b = ctx.last_fill("BUY", known_price=False)
-            return b.qty if b else int(r.get("lower_sell_fixed_qty", 0))
+            if b:
+                return b.qty
+            sc = self._scale(ctx)
+            base = int(r.get("lower_sell_fixed_qty", 0))
+            return int((D(base) * D(sc["factor"])).to_integral_value(rounding="ROUND_HALF_UP")) if sc else base
         if m == "HOLDING_RATIO":
             return int(D(ctx.account.qty) * D(r["lower_sell_holding_ratio"]))
         if m == "FIXED":
@@ -100,7 +114,7 @@ class RecoveryStrategy(Strategy):
             return None
         steps = decay_steps(ctx.prev_order_date, ctx.trade_date, r["upper_weekday_rule"])
         price = round_price(D(prev.price) * D(r["upper_decay_factor"]) ** steps)
-        qty = prev.qty if r["upper_sell_qty_model"] == "CARRY" else prev.qty
+        qty = self._carry_qty(ctx, prev.qty)
         return price, qty
 
     def middle(self, ctx, upper_price):
@@ -126,7 +140,7 @@ class RecoveryStrategy(Strategy):
         if r["middle_sell_qty_model"] == "HOLDING_RATIO":
             qty = int(D(ctx.account.qty) * D(r["middle_sell_holding_ratio"]))
         else:
-            qty = prev.qty
+            qty = self._carry_qty(ctx, prev.qty)
         return price, qty
 
     def generate(self, ctx: StrategyContext):

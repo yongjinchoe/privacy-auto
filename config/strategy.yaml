@@ -42,14 +42,18 @@ recovery:
   atr_multiplier: "0.5"
   buy_qty_model: FIXED_BUDGET  # FIXED_BUDGET | CASH_RATIO | PREV_SELL_PROCEEDS
   buy_budget_usd: "180"        # 최근 매수 주문금액 평균 약 180 USD (REFERENCE 관측)
-  # 2026-12-09: LIVE 도 PRIVACY 와 같은 매수금액(180 USD) 사용 (사용자 기대 주문: 5주). 계좌 비례가 필요하면 {LIVE: PRINCIPAL_RATIO}
-  buy_budget_by_account: {}
+  # 2026-12-10 사용자 결정: LIVE 수량을 계좌 규모에 맞춤 → 매수금액 = 계좌 전체 금액 × 1.8%
+  buy_budget_by_account: {LIVE: PRINCIPAL_RATIO}
   buy_budget_principal_ratio: "0.018"
   buy_cash_ratio: "0.5"
   qty_rounding: FLOOR          # FLOOR | CEIL | ROUND
   lower_sell_qty_model: LAST_BUY_FILL   # LAST_BUY_FILL | HOLDING_RATIO | FIXED
   lower_sell_holding_ratio: "0.04"
   lower_sell_fixed_qty: 4
+  # 계좌 규모 보정(2026-12-10 사용자 결정): LIVE 보유 237주 / PRIVACY 약 120주 ≈ 1.98
+  #  - 하단 매도: 자기 계좌 직전 매수체결이 없을 때 쓰는 고정값에 곱함
+  #  - 상단/중단 CARRY: from_date 이전 주문(=PRIVACY 수량)을 이어받을 때 한 번만 곱함 (이후엔 보정된 수량을 그대로 이어받음)
+  sell_qty_scale_by_account: {LIVE: {factor: "1.98", from_date: "2026-12-11"}}
   middle_sell_qty_model: CARRY  # CARRY(전일 수량 유지, 수동 조정) | HOLDING_RATIO
   middle_sell_holding_ratio: "0.05"
   upper_sell_qty_model: CARRY   # 실제 계좌에 11주 고정 적용 금지 → 초기값은 계좌별로 설정
