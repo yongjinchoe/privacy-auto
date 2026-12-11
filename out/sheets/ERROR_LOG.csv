@@ -1,0 +1,2 @@
+발생시간,실행단계,오류메시지,대응결과,주문중단여부
+2026-12-11T04:12:44.780349+00:00,step,"ConnectTimeout: HTTPSConnectionPool(host='openapi.imeritz.com', port=9443): Max retries exceeded with url: /oauth2/token (Caused by ConnectTimeoutError(<HTTPSConnection(host='openapi.imeritz.com', port=9443) at 0x7de4500ac110>, 'Connection to openapi.imeritz.com timed out. (connect timeout=15)'))",주문 중단,True
