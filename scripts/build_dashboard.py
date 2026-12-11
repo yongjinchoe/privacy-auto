@@ -89,6 +89,8 @@ def main():
         preds[(td_, "LIVE")] = {**base, "orders": [{**o, "amount": str(round(float(o["price"]) * int(o["qty"]), 2))}
                                                   for o in legs.values()]}
     days = sorted({k[0] for k in preds})[-10:]
+    live_fills = _read("state/fills_LIVE.json", []) or []
+    first_fill = min((f.get("trade_date", "") for f in live_fills), default="9999")
     orows = []
     for (td, acct), d in sorted(preds.items(), reverse=True):
         if td not in days or acct not in ("LIVE", "PAPER"):
@@ -112,6 +114,14 @@ def main():
                 fp = round(amt / q, 4) if q else ""
                 if st == "접수":
                     st = "체결" if q >= int(o["qty"]) else ("부분체결" if q else "미체결")
+            elif acct == "LIVE" and snap and td < str(snap.get("us_date", "")) and td >= first_fill:
+                # 지난 거래일: state/fills_LIVE.json(일별 기록)에서 매매구분 + 수량으로 매칭
+                hit = [f for f in live_fills if f.get("trade_date") == td and f.get("side") == o["side"]
+                       and int(f.get("qty") or 0) == int(o["qty"])]
+                fq = int(hit[0]["qty"]) if hit else 0
+                fp = round(float(hit[0]["price"]), 4) if hit else ""
+                if st == "접수":
+                    st = "체결" if hit else "미체결"
             orows.append([f"{td}|{acct}|{o['leg']}", td, acct, d["mode"], o["side"], o["leg"], o["price"], o["qty"],
                           o.get("amount", ""), st, fq, fp])
     _write("orders.csv", ["id", "trade_date", "account", "mode", "side", "leg", "price", "qty", "amount", "status",
