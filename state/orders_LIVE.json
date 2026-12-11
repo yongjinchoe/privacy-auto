@@ -82,5 +82,47 @@
       "account_type": "LIVE",
       "note": ""
     }
+  },
+  "2026-12-11": {
+    "BUY": {
+      "side": "BUY",
+      "leg": "BUY",
+      "price": "29.45",
+      "qty": 10,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "LIVE",
+      "note": "center=30.56"
+    },
+    "SELL_LOWER": {
+      "side": "SELL",
+      "leg": "SELL_LOWER",
+      "price": "31.70",
+      "qty": 5,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "LIVE",
+      "note": ""
+    },
+    "SELL_MIDDLE": {
+      "side": "SELL",
+      "leg": "SELL_MIDDLE",
+      "price": "56.66",
+      "qty": 10,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "LIVE",
+      "note": ""
+    },
+    "SELL_UPPER": {
+      "side": "SELL",
+      "leg": "SELL_UPPER",
+      "price": "72.26",
+      "qty": 22,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "LIVE",
+      "note": ""
+    }
   }
 }
