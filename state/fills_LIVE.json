@@ -19,5 +19,19 @@
     "price": "32.3800",
     "qty": 5,
     "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-14",
+    "side": "BUY",
+    "price": "32.3200",
+    "qty": 10,
+    "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-14",
+    "side": "SELL",
+    "price": "35.7400",
+    "qty": 5,
+    "status": "BROKER"
   }
 ]
