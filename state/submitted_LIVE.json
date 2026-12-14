@@ -68,5 +68,25 @@
     "no": "39702",
     "status": "ACCEPTED",
     "trade_date": "2026-12-11"
+  },
+  "1ce33551710bda6a": {
+    "no": "42885",
+    "status": "ACCEPTED",
+    "trade_date": "2026-12-14"
+  },
+  "593f95115fe63827": {
+    "no": "42886",
+    "status": "ACCEPTED",
+    "trade_date": "2026-12-14"
+  },
+  "4cdcf385faad2741": {
+    "no": "42888",
+    "status": "ACCEPTED",
+    "trade_date": "2026-12-14"
+  },
+  "bdbf9a3d7f687c25": {
+    "no": "42890",
+    "status": "ACCEPTED",
+    "trade_date": "2026-12-14"
   }
 }
