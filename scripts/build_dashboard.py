@@ -35,7 +35,9 @@ def _write(name, header, rows):
 
 def main():
     import yaml
-    daily = list(csv.DictReader(open(ROOT / "data/market/SOXL_daily.csv", encoding="utf-8")))
+    # 시세 제공처가 종가를 비워 주는 날(2026-12-15 관측)은 제외
+    daily = [r for r in csv.DictReader(open(ROOT / "data/market/SOXL_daily.csv", encoding="utf-8"))
+             if (r.get("close") or "").strip()]
     last = daily[-1]
     px = round(float(last["close"]), 2)
 
