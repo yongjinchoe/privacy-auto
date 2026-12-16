@@ -82,5 +82,47 @@
       "account_type": "PAPER",
       "note": ""
     }
+  },
+  "2026-12-16": {
+    "BUY": {
+      "side": "BUY",
+      "leg": "BUY",
+      "price": "29.05",
+      "qty": 6,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "PAPER",
+      "note": "center=30.14"
+    },
+    "SELL_LOWER": {
+      "side": "SELL",
+      "leg": "SELL_LOWER",
+      "price": "31.26",
+      "qty": 4,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "PAPER",
+      "note": ""
+    },
+    "SELL_MIDDLE": {
+      "side": "SELL",
+      "leg": "SELL_MIDDLE",
+      "price": "56.79",
+      "qty": 5,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "PAPER",
+      "note": ""
+    },
+    "SELL_UPPER": {
+      "side": "SELL",
+      "leg": "SELL_UPPER",
+      "price": "72.33",
+      "qty": 11,
+      "mode": "RECOVERY",
+      "strategy_version": "V16-H2",
+      "account_type": "PAPER",
+      "note": ""
+    }
   }
 }
