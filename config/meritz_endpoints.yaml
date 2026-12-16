@@ -28,8 +28,8 @@ endpoints:
   overseas_holdings:       {method: GET,  path: "/accounts/v1/me/overseas/holdings", ok: ["5766", "5762", "5820"]}
   overseas_currencies:     {method: GET,  path: "/accounts/v1/me/overseas/currencies", ok: ["5766", "5820"]}
   overseas_quote:          {method: GET,  path: "/market/v1/overseas/prices", ok: ["5766", "5820", "0000"]}
-  overseas_daily_chart:    {method: GET,  path: "/market/v1/overseas/candles/days", ok: ["5766", "5762", "5820"]}
-  overseas_minute_chart:   {method: GET,  path: "/market/v1/overseas/candles/minutes", ok: ["5766", "5762", "5820"]}
+  overseas_daily_chart:    {method: GET,  path: "/market/v1/overseas/candles/days", ok: ["5766", "5762", "5820", "0000"]}
+  overseas_minute_chart:   {method: GET,  path: "/market/v1/overseas/candles/minutes", ok: ["5766", "5762", "5820", "0000"]}
   overseas_exchanges:      {method: GET,  path: "/reference/v1/overseas/exchanges", ok: ["5766", "5762", "5820"]}
   overseas_market_hours:   {method: GET,  path: "/reference/v1/overseas/market-hours", ok: ["5766", "5820"]}
 order_codes:
