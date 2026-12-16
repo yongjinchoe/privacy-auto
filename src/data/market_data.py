@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+import os
 from pathlib import Path
 
 import numpy as np
@@ -95,6 +96,20 @@ def _fill_missing_close(yf, symbol, df: pd.DataFrame) -> pd.DataFrame:
                     df.loc[d, "adj_close"] = float(h.loc[d, "Adj Close"])
     except Exception as exc:  # 보충 실패 시 아래 snapshot_asof 가 주문을 막는다
         print(f"[warn] 종가 보충 실패: {exc}")
+    missing = list(df.index[df["close"].isna()])
+    if missing and os.environ.get("MERITZ_APP_KEY"):
+        try:  # 2차: 메리츠 해외주식 일봉 종가 (읽기 전용)
+            from src.broker.meritz_api import MeritzAPI
+            api = MeritzAPI()
+            for d in missing[-3:]:
+                c = api.get_daily_close(d, symbol)
+                if c is not None:
+                    df.loc[d, "close"] = float(c)
+                    if "adj_close" in df.columns:
+                        df.loc[d, "adj_close"] = float(c)
+                    print(f"[info] {d} 종가 메리츠 일봉으로 보충: {c}")
+        except Exception as exc:
+            print(f"[warn] 메리츠 종가 보충 실패: {exc}")
     return df
 
 

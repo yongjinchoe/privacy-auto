@@ -173,6 +173,18 @@ class MeritzAPI(Broker):
                                              "iscd": symbol, "dely_rltm_cls_code": "0"})
         return body.get("data") or {}
 
+    def get_daily_close(self, day, symbol="SOXL", exch=None):
+        """메리츠 일봉 종가(보정 전 원주가). 없으면 None. 읽기 전용."""
+        ds = day.strftime("%Y%m%d")
+        body = self._call("overseas_daily_chart", {"mrkt_div_code": "OV",
+                                                   "mrkt_cls_code": exch or self.ep["quote_exchange_code"],
+                                                   "iscd": symbol, "dely_rltm_cls_code": "0",
+                                                   "mod_stpr_cls_code": "1", "from": ds, "to": ds})
+        for r in body.get("data") or []:
+            if str(r.get("date")) == ds and r.get("prpr") not in (None, "", "0", 0):
+                return D(str(r["prpr"]))
+        return None
+
     def resolve_exchange(self, symbol="SOXL"):
         """시세 조회가 값을 돌려주는 거래소 코드를 찾는다 (읽기 전용)."""
         found = {}
