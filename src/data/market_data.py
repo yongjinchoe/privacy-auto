@@ -35,6 +35,7 @@ def fetch_daily(symbol="SOXL", start="2015-01-01", cache_dir: Path = CACHE, refr
             df = df.rename(columns=str.lower).rename(columns={"adj close": "adj_close", "stock splits": "splits"})
             df.index = pd.to_datetime(df.index).date
             df.index.name = "date"
+            df = _fill_missing_close(yf, symbol, df)
             df.to_csv(path)
         except Exception as exc:
             if not path.exists():
@@ -80,12 +81,34 @@ def add_indicators(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def _fill_missing_close(yf, symbol, df: pd.DataFrame) -> pd.DataFrame:
+    """yf.download 가 최근 거래일 종가를 비워 주는 경우(2026-12-15 관측) Ticker.history 로 보충."""
+    if "close" not in df.columns or not df["close"].isna().any():
+        return df
+    try:
+        h = yf.Ticker(symbol).history(period="1mo", auto_adjust=False)
+        h.index = pd.to_datetime(h.index).date
+        for d in df.index[df["close"].isna()]:
+            if d in h.index and h.loc[d, "Close"] == h.loc[d, "Close"]:
+                df.loc[d, "close"] = float(h.loc[d, "Close"])
+                if "adj_close" in df.columns and "Adj Close" in h.columns:
+                    df.loc[d, "adj_close"] = float(h.loc[d, "Adj Close"])
+    except Exception as exc:  # 보충 실패 시 아래 snapshot_asof 가 주문을 막는다
+        print(f"[warn] 종가 보충 실패: {exc}")
+    return df
+
+
 def snapshot_asof(df: pd.DataFrame, trade_date: date):
-    """trade_date 이전(엄격히 미만) 데이터만 사용 → 미래 정보 누출 차단."""
+    """trade_date 이전(엄격히 미만) 데이터만 사용 → 미래 정보 누출 차단.
+
+    직전 거래일 종가가 비어 있으면 그보다 이전 종가로 대체하지 않고 오류(주문 중단)."""
     hist = df[[d < trade_date for d in df.index]]
     if hist.empty:
         raise MarketDataError(f"{trade_date} 이전 시세 없음")
-    return hist.iloc[-1], hist.index[-1]
+    row = hist.iloc[-1]
+    if row["close"] != row["close"]:
+        raise MarketDataError(f"{hist.index[-1]} 종가 없음 (시세 제공처 미반영)")
+    return row, hist.index[-1]
 
 
 def quote_time_for(asof_day: date) -> datetime:
