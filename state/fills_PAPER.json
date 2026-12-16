@@ -5,5 +5,12 @@
     "price": "34.33",
     "qty": 4,
     "status": "SIM_CONSERVATIVE"
+  },
+  {
+    "trade_date": "2026-12-16",
+    "side": "SELL",
+    "price": "31.26",
+    "qty": 4,
+    "status": "SIM_CONSERVATIVE"
   }
 ]
