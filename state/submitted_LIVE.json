@@ -188,5 +188,25 @@
     "no": "45535",
     "status": "ACCEPTED",
     "trade_date": "2026-12-21"
+  },
+  "13f3c630f2e47a38": {
+    "no": "44940",
+    "status": "ACCEPTED",
+    "trade_date": "2026-12-22"
+  },
+  "322e310e91e79001": {
+    "no": "44942",
+    "status": "ACCEPTED",
+    "trade_date": "2026-12-22"
+  },
+  "3416eb94bfa4bb86": {
+    "no": "44943",
+    "status": "ACCEPTED",
+    "trade_date": "2026-12-22"
+  },
+  "d472c72abd97b29c": {
+    "no": "44944",
+    "status": "ACCEPTED",
+    "trade_date": "2026-12-22"
   }
 }
