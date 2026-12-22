@@ -1,5 +1,5 @@
 # PRIVACY AUTO 전략 설정 (모든 값은 관측 기반 "가설"이며 확정 공식이 아님)
-strategy_version: "V16-H2"     # H2: 회복모드 중심가격을 전일 종가로 변경 (2026-12-08 시세 검증 결과)     # 변경 시 반드시 버전을 올릴 것 (VALIDATION 시트에 버전별 기록)
+strategy_version: "PRIVACY-V8"   # 2026-12-23 V8: 하단=종가+1.52, 중단 -0.13/일, 상단 ×0.999/일, 매수 중심가격 EMA 상태 (이전: "V16-H2")     # H2: 회복모드 중심가격을 전일 종가로 변경 (2026-12-08 시세 검증 결과)     # 변경 시 반드시 버전을 올릴 것 (VALIDATION 시트에 버전별 기록)
 symbol: SOXL
 account_type: LIVE             # REFERENCE | PAPER | LIVE  (계좌 혼용 금지). 2026-12-09 실전 전환
 
@@ -34,9 +34,15 @@ normal:
   sell_target_holding_ratio: "0.09"
 
 recovery:
-  center_price: PREV_CLOSE     # LAST_FILL | PREV_CLOSE | WEIGHTED  (시세 검증: 전일종가 기준 MAPE 0.8% vs 체결가 기준 1.4~4.8%)
+  center_price: EMA_STATE      # V8. (V16: PREV_CLOSE)  LAST_FILL | PREV_CLOSE | WEIGHTED | EMA_STATE
+  center_prev_weight: "0.63"   # V8 무체결: C=C_prev×0.63+종가×0.37 / 체결: C=체결가×0.63+종가×0.37
+  center_close_weight: "0.37"
+  # center_price_v16: PREV_CLOSE     # LAST_FILL | PREV_CLOSE | WEIGHTED  (시세 검증: 전일종가 기준 MAPE 0.8% vs 체결가 기준 1.4~4.8%)
   weighted_close_weight: "0.5"
-  buy_spread_pct: "0.036"      # 전일종가 대비 매수 할인 중앙값 (11/11~12/08, 일별 2.4~6.8% 변동)
+  buy_spread_pct: "0.0461"     # V8: 라오어 12/18→12/21 무체결 구간 EMA 역산 (V16: "0.036")
+  # buy_spread_pct_v16: "0.036"      # 전일종가 대비 매수 할인 중앙값 (11/11~12/08, 일별 2.4~6.8% 변동)
+  lower_sell_price_model: CLOSE_PLUS_USD   # V8: 하단 = 전일종가 + 1.52달러 (V16: CENTER_SPREAD = 중심×(1+sell_spread_pct))
+  lower_sell_offset_usd: "1.52"
   sell_spread_pct: "0.037"     # 전일종가 대비 하단 매도 할증 중앙값 (일별 2.2~6.7% 변동)
   spread_model: FIXED          # FIXED | ATR  (ATR은 시세 데이터 필요)
   atr_multiplier: "0.5"
@@ -62,10 +68,12 @@ recovery:
   middle_sell_holding_ratio: "0.05"
   upper_sell_qty_model: CARRY   # 실제 계좌에 11주 고정 적용 금지 → 초기값은 계좌별로 설정
   upper_decay_factor: "0.999"
-  upper_weekday_rule: MON_HOLD_TUE_DOUBLE  # DAILY | MON_HOLD_TUE_DOUBLE
-  middle_decay_model: PREV_RATIO           # PREV_RATIO(직전 중단/상단 비율 유지) | RATIO_OF_UPPER | LINEAR
+  upper_weekday_rule: DAILY   # V8: 매 주문일 ×0.999 (V16: MON_HOLD_TUE_DOUBLE)
+  # upper_weekday_rule_v16: MON_HOLD_TUE_DOUBLE  # DAILY | MON_HOLD_TUE_DOUBLE
+  middle_decay_model: LINEAR   # V8: 직전 중단가 - 0.13 (V16: PREV_RATIO)
+  # middle_decay_model_v16: PREV_RATIO           # PREV_RATIO(직전 중단/상단 비율 유지) | RATIO_OF_UPPER | LINEAR
   middle_upper_ratio: "0.786"
-  middle_linear_decay: "0.12"
+  middle_linear_decay: "0.13"   # V8 (이전 0.12)
 
 depleted:
   keep_sell_orders: true

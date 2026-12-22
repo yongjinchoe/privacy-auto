@@ -16,10 +16,18 @@ from src.strategy.recovery import RecoveryStrategy, decay_steps
 
 
 def ctx(scfg, d=date(2026, 12, 8), cash="158.96", qty=124, fills=None, prev=None, prev_day=date(2026, 12, 7),
-        close=None, acct="PAPER"):
+        close=None, acct="PAPER", center_state=None):
     scfg["account_type"] = acct
     return StrategyContext(d, AccountState(acct, D(cash), qty, D("85")), MarketSnapshot(prev_close=close),
-                           scfg, prev or {}, prev_day, fills or [])
+                           scfg, prev or {}, prev_day, fills or [], center_state or {})
+
+
+def v16(scfg):
+    """V16-H2 (V8 이전) 가격 규칙으로 되돌린 설정 — 기존 회귀 테스트용."""
+    r = scfg["recovery"]
+    r.update({"lower_sell_price_model": "CENTER_SPREAD", "upper_weekday_rule": "MON_HOLD_TUE_DOUBLE",
+              "middle_decay_model": "PREV_RATIO", "center_price": "PREV_CLOSE", "buy_spread_pct": "0.036"})
+    return scfg
 
 
 def test_money_rounding():
@@ -60,6 +68,7 @@ def test_low_cash_never_exceeds_cash(scfg):
 
 
 def test_recovery_symmetric_around_last_fill(scfg):
+    v16(scfg)
     scfg["recovery"]["center_price"] = "LAST_FILL"
     scfg["recovery"]["buy_spread_pct"] = scfg["recovery"]["sell_spread_pct"] = "0.038"
     fills = [Fill(date(2026, 12, 7), "BUY", D("33.11"), 5)]
@@ -73,6 +82,7 @@ def test_recovery_symmetric_around_last_fill(scfg):
 
 
 def test_recovery_buy_capped_by_cash(scfg):
+    v16(scfg)
     scfg["recovery"]["center_price"] = "LAST_FILL"
     fills = [Fill(date(2026, 12, 7), "BUY", D("33.11"), 5)]
     out = RecoveryStrategy(scfg).generate(ctx(scfg, cash="40", fills=fills))
@@ -81,6 +91,7 @@ def test_recovery_buy_capped_by_cash(scfg):
 
 
 def test_recovery_prev_close_center(scfg):
+    v16(scfg)
     out = {i.leg: i for i in RecoveryStrategy(scfg).generate(ctx(scfg, close=D("33.36")))}
     assert out["BUY"].price == round_buy_price(D("33.36") * (1 - D(scfg["recovery"]["buy_spread_pct"])))
     with pytest.raises(MissingDataError):
@@ -88,6 +99,7 @@ def test_recovery_prev_close_center(scfg):
 
 
 def test_depleted_has_no_buy(scfg):
+    v16(scfg)
     scfg["recovery"]["center_price"] = "LAST_FILL"
     fills = [Fill(date(2026, 11, 17), "BUY", D("46.88"), 1)]
     out = DepletedStrategy(scfg).generate(ctx(scfg, d=date(2026, 11, 18), cash="9.46", fills=fills))
@@ -95,6 +107,7 @@ def test_depleted_has_no_buy(scfg):
 
 
 def test_sells_never_exceed_holding(scfg):
+    v16(scfg)
     scfg["recovery"]["center_price"] = "LAST_FILL"
     fills = [Fill(date(2026, 12, 7), "BUY", D("33.11"), 5)]
     prev = {"SELL_UPPER": OrderIntent("SELL", "SELL_UPPER", D("72.62"), 11),
@@ -146,9 +159,64 @@ def test_calendar():
 
 
 def test_middle_prev_ratio(scfg):
+    v16(scfg)
     scfg["recovery"]["center_price"] = "LAST_FILL"
     fills = [Fill(date(2026, 12, 7), "BUY", D("33.11"), 5)]
     prev = {"SELL_UPPER": OrderIntent("SELL", "SELL_UPPER", D("72.62"), 11),
             "SELL_MIDDLE": OrderIntent("SELL", "SELL_MIDDLE", D("57.03"), 5)}
     out = {i.leg: i for i in RecoveryStrategy(scfg).generate(ctx(scfg, fills=fills, prev=prev))}
     assert out["SELL_MIDDLE"].price == D("56.91")   # 실제 56.89
+
+
+# ---------------------------------------------------------------- PRIVACY V8
+P = {  # 라오어 실제 주문 (전일 종가, 매수, 하단, 중단, 상단)
+    date(2026, 12, 18): ("45.10", "42.94", "46.62", "55.72", "71.88"),
+    date(2026, 12, 21): ("45.27", "43.03", "46.79", "55.58", "71.78"),
+    date(2026, 12, 22): ("44.24", "42.26", "45.76", "55.45", "71.73"),
+    date(2026, 12, 23): ("38.15", "35.48", "39.67", "55.45", "71.66"),
+}
+
+
+def _prev(d0):
+    c, b, lo, mid, up = P[d0]
+    return {"SELL_UPPER": OrderIntent("SELL", "SELL_UPPER", D(up), 11),
+            "SELL_MIDDLE": OrderIntent("SELL", "SELL_MIDDLE", D(mid), 5)}
+
+
+def test_v8_lower_is_close_plus_152(scfg):
+    for d, (c, b, lo, mid, up) in P.items():
+        out = {i.leg: i for i in RecoveryStrategy(scfg).generate(ctx(scfg, d=d, close=D(c), prev_day=None))}
+        assert out["SELL_LOWER"].price == D(lo)      # 4회 모두 정확히 일치
+
+
+def test_v8_middle_minus_013_and_upper_daily(scfg):
+    out = {i.leg: i for i in RecoveryStrategy(scfg).generate(
+        ctx(scfg, d=date(2026, 12, 22), close=D("44.24"), prev=_prev(date(2026, 12, 21)), prev_day=date(2026, 12, 21)))}
+    assert out["SELL_MIDDLE"].price == D("55.45")    # 55.58 - 0.13
+    assert out["SELL_UPPER"].price == D("71.71")     # 71.78 × 0.999 (실제 71.73)
+    mon = {i.leg: i for i in RecoveryStrategy(scfg).generate(
+        ctx(scfg, d=date(2026, 12, 21), close=D("45.27"), prev=_prev(date(2026, 12, 18)), prev_day=date(2026, 12, 18)))}
+    assert mon["SELL_UPPER"].price == D("71.81")     # 월요일도 1회 하향 (실제 71.78)
+
+
+def test_v8_center_ema_no_fill_and_fill(scfg):
+    s = RecoveryStrategy(scfg)
+    # 12/18 중심 = 42.94/(1-0.0461) → 12/21 무체결 EMA → 매수 43.03
+    c18 = str((D("42.94") / (1 - D("0.0461"))).quantize(D("0.0001")))
+    c = ctx(scfg, d=date(2026, 12, 21), close=D("45.27"), prev_day=date(2026, 12, 18),
+            center_state={"2026-12-18": c18})
+    assert s.ema_center(c) == (D(c18) * D("0.63") + D("45.27") * D("0.37")).quantize(D("0.0001"))
+    out = {i.leg: i for i in s.generate(c)}
+    assert abs(out["BUY"].price - D("43.03")) <= D("0.01")   # 내림 처리로 43.02 (실제 43.03)
+    # 직전 주문일 매수 체결(42.43) → 체결가 기반 갱신, 같은 날 재실행해도 동일 (상태는 trade_date 이전만 사용)
+    f = [Fill(date(2026, 12, 21), "BUY", D("42.43"), 4)]
+    c2 = ctx(scfg, d=date(2026, 12, 22), close=D("44.24"), prev_day=date(2026, 12, 21), fills=f,
+             center_state={"2026-12-18": c18, "2026-12-21": "45.0000", "2026-12-22": "1.0"})
+    assert s.ema_center(c2) == (D("42.43") * D("0.63") + D("44.24") * D("0.37")).quantize(D("0.0001"))
+
+
+def test_v8_buy_skipped_when_no_cash_but_sells_remain(scfg):
+    out = RecoveryStrategy(scfg).generate(ctx(scfg, d=date(2026, 12, 22), cash="1", close=D("44.24"),
+                                              prev=_prev(date(2026, 12, 21)), prev_day=date(2026, 12, 21)))
+    assert not [i for i in out if i.side == "BUY"]
+    assert {i.leg for i in out} >= {"SELL_LOWER", "SELL_MIDDLE", "SELL_UPPER"}

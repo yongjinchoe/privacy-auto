@@ -1,4 +1,15 @@
-"""RECOVERY 모드 (2026-11~12 관측 기반 가설): 매수1 + 하단/중단/상단 매도."""
+"""RECOVERY 모드 (2026-11~12 관측 기반 가설): 매수1 + 하단/중단/상단 매도.
+
+PRIVACY V8 (2026-12-23 사용자 지시, 라오어 12/18~12/23 주문 기준):
+  - 하단 매도가 = 전일 종가 + 1.52달러 (고정 금액, lower_sell_price_model: CLOSE_PLUS_USD)
+  - 중단 매도가 = 직전 중단가 - 0.13달러 (middle_decay_model: LINEAR, middle_linear_decay 0.13)
+  - 상단 매도가 = 직전 상단가 × 0.999 (매 주문일 1회, upper_weekday_rule: DAILY)
+  - 매수가는 하단과 독립: 중심가격 C 를 상태로 이어받아 갱신 (center_price: EMA_STATE)
+      직전 주문일 매수 무체결: C = C_prev × 0.63 + 전일종가 × 0.37
+      직전 주문일 매수 체결:   C = 체결가(가중평균) × 0.63 + 전일종가 × 0.37
+      매수가 = C × (1 - buy_spread_pct), 0.01 내림
+이전 버전(V16-H2)은 git 이력과 config 의 *_v16 주석으로 복구 가능.
+"""
 from __future__ import annotations
 
 from datetime import date, timedelta
@@ -48,12 +59,41 @@ class RecoveryStrategy(Strategy):
             if close is None:
                 raise MissingDataError("전일 종가 없음")
             return D(close)
+        if kind == "EMA_STATE":
+            return self.ema_center(ctx)
         if kind == "WEIGHTED":
             if last is None or close is None:
                 raise MissingDataError("가중 중심가격용 데이터 없음")
             w = D(r["weighted_close_weight"])
             return D(close) * w + D(last.price) * (1 - w)
         raise MissingDataError(f"알 수 없는 중심가격 방식 {kind}")
+
+    def ema_center(self, ctx):
+        """V8 매수 중심가격. 직전 상태값(trade_date 이전 최신)에서 한 번만 갱신 → 같은 날 재실행해도 중복 갱신 없음."""
+        r = self.config["recovery"]
+        close = ctx.market.prev_close
+        if close is None:
+            raise MissingDataError("전일 종가 없음")
+        w_prev, w_close = D(r.get("center_prev_weight", "0.63")), D(r.get("center_close_weight", "0.37"))
+        past = sorted(k for k in (ctx.center_state or {}) if k < ctx.trade_date.isoformat())
+        prev_c = D(ctx.center_state[past[-1]]) if past else D(close)   # 상태 없으면 전일 종가로 시작
+        buy = None
+        if ctx.prev_order_date:
+            buys = [f for f in ctx.fills if f.side == "BUY" and f.trade_date == ctx.prev_order_date
+                    and f.price is not None and f.qty > 0]
+            if buys:
+                q = sum(f.qty for f in buys)
+                buy = sum(D(f.price) * f.qty for f in buys) / q
+        base = buy if buy is not None else prev_c
+        return (base * w_prev + D(close) * w_close).quantize(D("0.0001"))
+
+    def lower_price(self, ctx, center, ss):
+        r = self.config["recovery"]
+        if r.get("lower_sell_price_model", "CENTER_SPREAD") == "CLOSE_PLUS_USD":
+            if ctx.market.prev_close is None:
+                raise MissingDataError("전일 종가 없음")
+            return round_price(D(ctx.market.prev_close) + D(r["lower_sell_offset_usd"]))
+        return round_sell_price(center * (1 + ss))
 
     def spreads(self, ctx, center):
         r = self.config["recovery"]
@@ -152,7 +192,7 @@ class RecoveryStrategy(Strategy):
             q = self.buy_qty(ctx, bp)
             if q > 0:
                 intents.append(self._intent(ctx, "BUY", "BUY", bp, q, f"center={center}"))
-        lp = round_sell_price(center * (1 + ss))
+        lp = self.lower_price(ctx, center, ss)
         lq = self.lower_sell_qty(ctx)
         if lq > 0:
             intents.append(self._intent(ctx, "SELL", "SELL_LOWER", lp, lq))

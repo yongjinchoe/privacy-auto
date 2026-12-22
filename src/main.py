@@ -115,7 +115,8 @@ def load_context(trade_date: date, account_type: str, cfg: dict, store: StateSto
         if market_required:
             raise MissingDataError(f"시세 데이터 없음: {exc}") from exc
         print(f"[warn] 시세 데이터 없음 ({exc}) → 시세 불필요 모델만 실행")
-    return StrategyContext(trade_date, account, snap, cfg, prev, prev_day, fills)
+    center_state = store.read(f"center_{account_type}", {}) or {}
+    return StrategyContext(trade_date, account, snap, cfg, prev, prev_day, fills, center_state)
 
 
 def _needs_market(cfg):
@@ -145,6 +146,12 @@ def cmd_predict(args, save=True):
     mode, suggestion = mm.decide(ctx.account, ref)
     store.write(f"mode_history_{acct}", mm.history)
     intents = generate_orders(mode, ctx, cfg)
+    center = _v8_center(mode, ctx, cfg)
+    if center is not None and save:
+        # V8 매수 중심가격 상태 저장 (거래일 키 → 같은 날 재실행 시 덮어쓰기만, 중복 갱신 없음)
+        cs = store.read(f"center_{acct}", {}) or {}
+        cs[td.isoformat()] = str(center)
+        store.write(f"center_{acct}", cs)
     out = {"trade_date": td.isoformat(), "account": acct, "mode": mode, "suggested_mode": suggestion,
            "strategy_version": cfg["strategy_version"], "capital": capital,
            "account_state": {"cash": str(ctx.account.cash), "qty": ctx.account.qty,
@@ -159,6 +166,13 @@ def cmd_predict(args, save=True):
             print(f"[info] 예측 저장 생략: {exc}")
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return ctx, mode, intents, cfg
+
+
+def _v8_center(mode, ctx, cfg):
+    if mode != "RECOVERY" or cfg["recovery"].get("center_price") != "EMA_STATE":
+        return None
+    from src.strategy.recovery import RecoveryStrategy
+    return RecoveryStrategy(cfg).ema_center(ctx)
 
 
 def _risk_check(ctx, intents, cfg, store, now=None):

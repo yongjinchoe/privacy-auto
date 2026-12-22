@@ -71,6 +71,7 @@ class StrategyContext:
     prev_orders: dict = field(default_factory=dict)   # leg -> OrderIntent (직전 주문일)
     prev_order_date: Optional[date] = None
     fills: list = field(default_factory=list)          # trade_date 이전 체결만 (미래정보 차단)
+    center_state: dict = field(default_factory=dict)   # V8 매수 중심가격 이력 {YYYY-MM-DD: price} (trade_date 이전만 사용)
 
     def __post_init__(self):
         leaked = [f for f in self.fills if f.trade_date >= self.trade_date]
