@@ -68,5 +68,12 @@
     "price": "42.7700",
     "qty": 9,
     "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-22",
+    "side": "BUY",
+    "price": "37.0300",
+    "qty": 9,
+    "status": "BROKER"
   }
 ]
