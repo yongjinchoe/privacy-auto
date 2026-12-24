@@ -1,44 +1,8 @@
 {
-  "asof_kst": "2026-12-24T13:10:39.601548+09:00",
-  "us_date": "2026-12-23",
+  "asof_kst": "2026-12-25T08:53:35.253910+09:00",
+  "us_date": "2026-12-24",
   "qty": 230,
   "avg_price": "59.381600",
-  "orderable_usd": "3048.4800",
-  "executions": [
-    {
-      "oder_date": "20261223",
-      "oder_no": 1549742,
-      "orgl_oder_no": 0,
-      "iscd": "SOXL.AX",
-      "kor_isnm": "DIREXION SEMICONDUCTOR DAILY 3X",
-      "seln_byov_clcd": "1",
-      "oder_dqty": "9.0000000000",
-      "ovrs_stck_oder_prc": "39.67000000",
-      "cntg_dqty": "9.0000000000",
-      "cntg_crnc_prc": "39.75000000",
-      "ncnt_odqt": 0,
-      "cntg_camt": "357.7500",
-      "ovrs_stck_oder_stat_cls_code": "0",
-      "oder_rctf_cncl_cls_code": "0",
-      "rctf_cncl_cls_name": "",
-      "oder_exec_ymdh": "2026-12-23 23:30:49",
-      "cntg_ymdh": "2026-12-24 05:53:49",
-      "aspr_type_code": "8",
-      "oder_cond_cls_code": "0",
-      "ovrs_stck_mrkt_tr_cls_code": "01",
-      "crcd": "USD",
-      "onln_yn": "Y",
-      "oder_cnfr_yn": "Y",
-      "cntg_no": 0,
-      "oder_cfee": "0.0000",
-      "acpl_oder_cexpn": "0.0000",
-      "ovrs_stck_rfus_idnt_code": "",
-      "ovrs_stck_rfus_reas": "",
-      "loan_date": "",
-      "loan_dtl_type_code": "0000",
-      "entm_onsl_intg_clcd": "10",
-      "oder_amt": 0,
-      "oder_unpr": 0
-    }
-  ]
+  "orderable_usd": "3048.6900",
+  "executions": []
 }
