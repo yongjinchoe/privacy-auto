@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import os
 
+from src.core.redact import redact
+
 STATUS_LABEL = {"DRY_RUN": "모의 주문", "PAPER": "가상계좌 주문", "PENDING_APPROVAL": "승인 대기",
                 "ACCEPTED": "접수 완료", "REJECTED": "거부", "UNKNOWN_HALT": "접수불명-중단"}
 
@@ -36,8 +38,13 @@ def send(text: str, token=None, chat_id=None, session=None) -> bool:
     if not token or not chat_id:
         print("[telegram 미설정] " + text)
         return False
-    r = s.post(f"https://api.telegram.org/bot{token}/sendMessage",
-               json={"chat_id": chat_id, "text": text}, timeout=10)
+    try:
+        r = s.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                   json={"chat_id": chat_id, "text": redact(text)}, timeout=10)
+    except requests.RequestException as exc:
+        # 예외 문구의 URL 에 봇 토큰이 있다. 알림 실패가 주문 단계를 오류로 만들지도 않게 여기서 끝낸다.
+        print(f"[warn] 텔레그램 전송 실패: {type(exc).__name__}")
+        return False
     return getattr(r, "status_code", 0) == 200
 
 

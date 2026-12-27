@@ -26,6 +26,7 @@ from pathlib import Path
 from src.core import market_calendar as cal
 from src.core.config import ROOT, ConfigError, load_risk, load_strategy
 from src.core.money import D
+from src.core.redact import redact
 from src.data.state_store import StateStore
 from src.strategy.adaptive import generate_orders
 from src.strategy.base import AccountState, MarketSnapshot, MissingDataError, OrderIntent, StrategyContext
@@ -41,7 +42,7 @@ def _store():
 def _err(stage, exc, halted=True):
     from src.data.google_sheets import SheetsClient
     from src.notification import telegram
-    msg = f"{type(exc).__name__}: {exc}"
+    msg = redact(f"{type(exc).__name__}: {exc}")
     try:
         SheetsClient().append("ERROR_LOG", [[datetime.now(timezone.utc).isoformat(), stage, msg,
                                              "주문 중단" if halted else "계속", halted]])
@@ -669,7 +670,7 @@ def main(argv=None):
         from src.execution.risk_manager import RiskViolation
         _err(args.command, exc)
         if not isinstance(exc, RiskViolation):
-            traceback.print_exc()
+            print(redact(traceback.format_exc()), file=sys.stderr)
         return 1
 
 

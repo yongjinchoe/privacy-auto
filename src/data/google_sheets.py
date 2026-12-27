@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 
 from src.core.config import ROOT
+from src.core.redact import redact
 
 SCHEMA = {
     "DASHBOARD": ["항목", "값", "갱신시각"],
@@ -69,7 +70,7 @@ class SheetsClient:
             for cell in row:
                 if any(k in str(cell).lower() for k in FORBIDDEN_KEYS) and tab == "CONFIG":
                     raise ValueError("비밀정보는 시트에 저장 금지")
-        rows = [[str(c) if c is not None else "" for c in r] for r in rows]
+        rows = [[redact(c) if c is not None else "" for c in r] for r in rows]
         if self.online:
             self._service().spreadsheets().values().append(
                 spreadsheetId=self.sheet_id, range=f"{tab}!A1", valueInputOption="RAW",
