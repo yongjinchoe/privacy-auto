@@ -107,15 +107,19 @@ def load_context(trade_date: date, account_type: str, cfg: dict, store: StateSto
                  for f in store.read(f"fills_{account_type}", []) if f["trade_date"] < trade_date.isoformat()]
     snap = MarketSnapshot()
     try:
-        from src.data.market_data import add_indicators, fetch_daily, snapshot_asof
+        from src.data.market_data import add_indicators, fetch_daily, snapshot_asof, splits_since
         df = add_indicators(fetch_daily())
         row, asof = snapshot_asof(df, trade_date)
+        sp = splits_since(df, prev_day, trade_date) if prev_day else {}
         snap = MarketSnapshot(asof=asof, prev_close=D(str(round(float(row["close"]), 4))),
                               atr=None if row["atr14"] != row["atr14"] else D(str(round(float(row["atr14"]), 4))))
     except Exception as exc:
         if market_required:
             raise MissingDataError(f"시세 데이터 없음: {exc}") from exc
         print(f"[warn] 시세 데이터 없음 ({exc}) → 시세 불필요 모델만 실행")
+    else:
+        if sp:      # 주문장부·중심가격·직전 매수수량이 분할 전 기준 → 그대로 쓰면 수량·가격이 비율만큼 어긋난다
+            raise MissingDataError(f"주식분할 감지 {sp}: 내부 상태(주문장부·중심가격·체결수량)를 환산하기 전에는 주문하지 않음")
     center_state = store.read(f"center_{account_type}", {}) or {}
     return StrategyContext(trade_date, account, snap, cfg, prev, prev_day, fills, center_state)
 
@@ -318,11 +322,15 @@ def cmd_live(args):
     if not r:
         return 0
     ctx, mode, intents, cfg = r
-    _, intents, _ = _risk_check(ctx, intents, cfg, _store())
+    rm, intents, _ = _risk_check(ctx, intents, cfg, _store())
+    if rm.skipped:
+        from src.notification import telegram
+        telegram.send("[PRIVACY AUTO] 가격 범위를 벗어난 주문 제외\n" +
+                      "\n".join(f"{o.leg} {o.side} {o.price} x {o.qty} ({o.note})" for o in rm.skipped))
     from src.execution.order_manager import OrderManager
     res = OrderManager(api, _store(), live=True, account_type="LIVE").submit_all(ctx.trade_date, intents)
     status = "ACCEPTED" if all(x.status in ("ACCEPTED", "DUPLICATE_SKIPPED") for x in res) else "UNKNOWN_HALT"
-    _save_book("LIVE", ctx.trade_date, intents, only_if_missing=True)
+    _save_book("LIVE", ctx.trade_date, intents + rm.skipped, only_if_missing=True)
     _notify(ctx, mode, intents, status, cfg)
     return 0 if status == "ACCEPTED" else 3
 

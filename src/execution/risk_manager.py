@@ -40,6 +40,7 @@ class RiskManager:
         self.cfg = risk_cfg
         self.scfg = strategy_cfg
         self.root = Path(root)
+        self.skipped: list[OrderIntent] = []     # SKIP_ORDER 로 이번에 제출하지 않은 주문. 장부에는 남겨 다음 날 이어간다
 
     def kill_switch_on(self) -> bool:
         return (self.root / self.cfg["kill_switch_file"]).exists()
@@ -80,6 +81,15 @@ class RiskManager:
         buy_total = D(ctx.today_buy_amount)
         sell_total = ctx.open_sell_qty
         seen = set()
+        self.skipped = []
+        if str(c.get("out_of_range_order", "BLOCK_ALL")).upper() == "SKIP_ORDER":
+            limit = D(c["max_price_deviation_pct"])
+            for i in intents:
+                p = D(i.price)
+                if i.side == "SELL" and p < ref * (1 - limit) or i.side == "BUY" and p > 0 and abs(p / ref - 1) > limit:
+                    i.note = (i.note + f" 기준가 {ref} 대비 범위 밖 → 제외").strip()
+                    self.skipped.append(i)
+            intents = [i for i in intents if i not in self.skipped]
         for i in intents:
             key = (i.side, str(i.price), i.qty, i.leg)
             if key in seen:

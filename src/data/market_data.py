@@ -140,6 +140,14 @@ def check_bar(hist: pd.DataFrame) -> None:
         raise MarketDataError(f"{day} 일봉이 {hist.index[-2]} 과 완전히 같음 (수집 장애 의심)")
 
 
+def splits_since(df: pd.DataFrame, after: date, through: date) -> dict:
+    """(after, through] 에 효력이 생긴 분할·병합. 값은 비율(4:1 분할=4.0, 1:10 병합=0.1)."""
+    if "splits" not in df.columns:
+        return {}
+    s = df["splits"].fillna(0)
+    return {d: float(v) for d, v in s.items() if after < d <= through and v not in (0, 1)}
+
+
 def quote_time_for(asof_day: date) -> datetime:
     """전일 종가 시각(UTC). 오래된 시세 검증에 사용."""
     from src.core.market_calendar import session_times
