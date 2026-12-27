@@ -1,0 +1,86 @@
+[
+  {
+    "trade_date": "2026-12-09",
+    "side": "SELL",
+    "price": "35.2200",
+    "qty": 4,
+    "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-10",
+    "side": "BUY",
+    "price": "33.8200",
+    "qty": 5,
+    "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-11",
+    "side": "SELL",
+    "price": "32.3800",
+    "qty": 5,
+    "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-14",
+    "side": "BUY",
+    "price": "32.3200",
+    "qty": 10,
+    "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-14",
+    "side": "SELL",
+    "price": "35.7400",
+    "qty": 5,
+    "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-15",
+    "side": "SELL",
+    "price": "32.4300",
+    "qty": 10,
+    "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-16",
+    "side": "SELL",
+    "price": "34.8400",
+    "qty": 10,
+    "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-17",
+    "side": "SELL",
+    "price": "41.1500",
+    "qty": 10,
+    "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-18",
+    "side": "BUY",
+    "price": "43.0500",
+    "qty": 9,
+    "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-21",
+    "side": "BUY",
+    "price": "42.7700",
+    "qty": 9,
+    "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-22",
+    "side": "BUY",
+    "price": "37.0300",
+    "qty": 9,
+    "status": "BROKER"
+  },
+  {
+    "trade_date": "2026-12-23",
+    "side": "SELL",
+    "price": "39.7500",
+    "qty": 9,
+    "status": "BROKER"
+  }
+]

@@ -1,0 +1,86 @@
+name: daily_pipeline
+# 한국시간 기준 일일 5단계. GitHub Actions cron 은 UTC 로만 설정 가능하므로 아래는 UTC 시각.
+# 한국은 서머타임이 없어 UTC 시각은 1년 내내 고정. 미국 휴장일·서머타임·조기폐장은 src/scheduler.py 가 판단.
+#   KST 08:30 체결내역 조회  = UTC 23:30 (전날, 월~금 → KST 화~토)
+#   KST 12:30 주문 산출      = UTC 03:30 (월~금)
+#   KST 13:00 예약주문 제출  = UTC 04:00
+#   KST 13:30 접수 확인      = UTC 04:30
+#   KST 15:30 오류 재점검    = UTC 06:30
+#   KST 18:30 예비 제출      = UTC 09:30 (13:00 제출이 거절/오류일 때만)
+# 예약 실행은 config/automation.yaml enabled: true 일 때만 동작. 실주문은 risk.yaml·승인파일 잠금이 별도로 적용.
+# 긴급 정지: 저장소 Variables 에 LIVE_ENABLED=false 를 넣거나 state/KILL_SWITCH 파일 생성 (python -m src.main stop).
+on:
+  schedule:
+    - cron: "30 23 * * 1-5"
+    - cron: "30 3 * * 1-5"
+    - cron: "0 4 * * 1-5"
+    - cron: "30 4 * * 1-5"
+    - cron: "30 6 * * 1-5"
+    - cron: "30 9 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "fills | predict | submit | confirm | recheck | submit_late | override(사용자 승인 주문 교체)"
+        required: true
+        default: "predict"
+concurrency:
+  group: privacy-auto-state
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  step:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: automation switch
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || grep -q "^enabled: true" config/automation.yaml; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "예약 실행 꺼짐 (config/automation.yaml)"; echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'true'
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+        if: steps.gate.outputs.run == 'true'
+      - name: run step
+        if: steps.gate.outputs.run == 'true'
+        env:
+          SCHEDULE_CRON: ${{ github.event.schedule }}
+          LIVE_ENABLED: ${{ vars.LIVE_ENABLED }}
+          MERITZ_APP_KEY: ${{ secrets.MERITZ_APP_KEY }}
+          MERITZ_APP_SECRET: ${{ secrets.MERITZ_APP_SECRET }}
+          MERITZ_MAC_ADDRESS: ${{ secrets.MERITZ_MAC_ADDRESS }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "${{ github.event.inputs.step }}" = "override" ]; then
+              python -m src.main override
+            else
+              python -m src.main step --step "${{ github.event.inputs.step }}"
+            fi
+          else
+            python -m src.main step
+          fi
+      - name: persist state
+        if: always() && steps.gate.outputs.run == 'true'
+        run: |
+          python scripts/build_dashboard.py || true
+          git config user.name "privacy-auto-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/ out/ data/market/ 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "state: ${{ github.event.inputs.step || github.event.schedule }} $(date -u +%FT%H%MZ)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done || true
+      - name: notify failure
+        if: failure() && steps.gate.outputs.run == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -c "from src.notification.telegram import send; send('[PRIVACY AUTO] daily_pipeline 단계 실패 → 점검 필요')"

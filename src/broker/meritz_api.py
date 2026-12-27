@@ -235,6 +235,8 @@ class MeritzAPI(Broker):
 
     # ---------------- 주문 ----------------
     def submit(self, order: BrokerOrder) -> BrokerOrder:
+        if order.order_type in ("LOC", "LIMIT") and order.reserved:
+            return self._submit_reserved_vr(order)
         if order.order_type != "LIMIT_VWAP":
             raise UnsupportedOrderType("LIMIT_VWAP 외 주문 금지")
         if order.symbol != self.ep.get("symbol", "SOXL"):
@@ -275,6 +277,36 @@ class MeritzAPI(Broker):
             if str(data.get("warn_cls_code", "0")) != "0":
                 raise OrderWarning(f"증권사 경고({data.get('warn_cls_code')}): {data.get('warn_msg')} → 사람 확인 필요")
             order.broker_order_no = str(data.get("oder_no", ""))
+        order.raw = {**(order.raw or {}), "response": body}
+        order.status = "ACCEPTED"
+        return order
+
+    def _submit_reserved_vr(self, order: BrokerOrder) -> BrokerOrder:
+        """VR5.0 전용 예약 LOC(5)/지정가(1). 코드 값은 공식 명세 기재값이며, endpoints 의 verified 가 true 일 때만 제출."""
+        if order.symbol != self.ep.get("symbol", "SOXL"):
+            raise BrokerError("SOXL 외 주문 금지")
+        if not self.ep.get("exchange_verified"):
+            raise NotVerifiedError("SOXL 거래소 코드 미확인")
+        c = self.ep["order_codes"]["reserve_loc" if order.order_type == "LOC" else "reserve_limit"]
+        if not c.get("verified"):
+            raise UnsupportedOrderType(f"예약 {order.order_type} 코드 미검증 → 사용자 승인 후 verified 를 켜야 제출 가능")
+        rv = self.ep["reservation"]
+        d = (order.raw or {}).get("trade_date")
+        if not d:
+            raise BrokerError("VR 예약주문에 거래일 없음")
+        ymd = d.replace("-", "")
+        price = str(D(order.price).quantize(D("0.0001")).normalize())
+        payload = {"ovrs_stck_symb_iscd": order.symbol, "ovrs_exch_vndr_idno": self.ep["order_exchange_code"],
+                   c["field"]: c["value"], "odqt": str(order.qty), "ovrs_stck_oder_prc": price,
+                   "oder_rsev_cls_code": rv["oder_rsev_cls_code"], "oder_rsev_hour_clcd": rv["oder_rsev_hour_clcd"],
+                   "oder_sta_date": ymd, "oder_fin_date": ymd}
+        body = self._call("overseas_reserve_buy" if order.side == "BUY" else "overseas_reserve_sell", payload, is_order=True)
+        data = body.get("data") or {}
+        if str(data.get("warn_cls_code", "0")) != "0":
+            raise OrderWarning(f"증권사 경고({data.get('warn_cls_code')}): {data.get('warn_msg')} → 사람 확인 필요")
+        if not data.get("oder_rsev_mst_no"):
+            raise AmbiguousOrderResult(f"예약번호 없는 응답 {body.get('rsp_cd')} {body.get('rsp_msg')}")
+        order.broker_order_no = str(data["oder_rsev_mst_no"])
         order.raw = {**(order.raw or {}), "response": body}
         order.status = "ACCEPTED"
         return order

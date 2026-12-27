@@ -1,0 +1,17 @@
+# 라오어 VR5.0 기본 (사용자 지시 2026-12-27). 환경변수 VR5_<KEY 대문자> 로 덮어쓸 수 있다.
+strategy_version: "VR5.0-BASIC"
+ticker: SOXL
+g: 10                          # V_next = V + Pool/G + 추가입금
+band: "0.15"                   # 밴드 ±15%
+cycle_trading_days: 10         # 미국 거래일 기준 (휴장일 제외)
+pool_buy_limit_ratio: "0.75"   # 사이클당 매수 한도 = 사이클 시작 Pool × 0.75 (25%는 비상금)
+additional_deposit_usd: "0.0"
+fee_rate: "0.001"              # 매수 비용 추정용 수수료율 (가정값. 실측 체결 수수료는 거의 0)
+# 주문 등록 방식
+order_type: LOC                # LOC(예약 호가유형 5) 또는 LIMIT(1). 사용자 지시: LOC 또는 지정가
+reserve_mode: DAILY            # DAILY = 매 거래일 하루짜리 예약을 새로 등록 (12/09부터 검증된 방식)
+max_orders_per_side: 15        # 하루 한쪽 최대 주문 건수. 메리츠 명세에 예약 건수 한도 기재 없음 → 보수적 가정
+merge_when_exceeded: true      # 한도 초과 시 같은 수량 묶음으로 합친다 (묶음 가격 = 묶음의 마지막 단계 가격)
+price_window_pct: "0.30"       # 기준가 ±30% 밖 단계는 그날 등록하지 않는다 (하루짜리 주문이라 체결 불가). null 이면 전체
+# 실행 전 대조 허용오차
+cash_tolerance_usd: "5.00"

@@ -1,0 +1,79 @@
+# PRIVACY AUTO 전략 설정 (모든 값은 관측 기반 "가설"이며 확정 공식이 아님)
+strategy_version: "PRIVACY-V8"   # 2026-12-23 V8: 하단=종가+1.52, 중단 -0.13/일, 상단 ×0.999/일, 매수 중심가격 EMA 상태 (이전: "V16-H2")     # H2: 회복모드 중심가격을 전일 종가로 변경 (2026-12-08 시세 검증 결과)     # 변경 시 반드시 버전을 올릴 것 (VALIDATION 시트에 버전별 기록)
+symbol: SOXL
+account_type: LIVE             # REFERENCE | PAPER | LIVE  (계좌 혼용 금지). 2026-12-09 실전 전환
+
+# 운용 모드: 자동 전환 기준이 규명되지 않았으므로 기본은 수동 지정
+mode:
+  selection: MANUAL            # MANUAL | SUGGEST(추천만 표시) | AUTO(미검증, 비권장)
+  manual_mode: RECOVERY        # NORMAL | LOW_CASH | DEPLETED | RECOVERY
+  # SUGGEST/AUTO 판단용 임시 기준 (미검증)
+  low_cash_ratio: 1.0          # 가용현금 < daily_buy_budget * ratio 이면 LOW_CASH
+  recovery_cash_min: 1         # 1주도 못 사면 DEPLETED, 그 외 보유 손실 구간이면 RECOVERY 후보
+
+capital:
+  principal_usd: "10000"       # 투자원금 기준 (REFERENCE 2025 관측값). FIXED 계좌에만 사용
+  # 원금 산정 방식: FIXED(위 값) | ACCOUNT_TOTAL(주문가능 USD + 보유수량×전일종가, 매일 재계산)
+  # LIVE = 계좌 전체 금액 (사용자 지시 2026-12-08)
+  principal_source_by_account: {REFERENCE: FIXED, PAPER: FIXED, LIVE: ACCOUNT_TOTAL}
+  fee_rate: "0"                # 매매수수료율 (REFERENCE 관측상 0에 가까움. LIVE는 실제 수수료 확인 후 입력)
+  sell_reg_fee_rate: "0"       # SEC fee 등
+  cash_buffer_usd: "2"         # 주문가능금액 여유분
+
+normal:
+  daily_buy_budget_ratio: "0.1725"   # principal * ratio = 1725 USD (2025 관측, 동일 데이터로 도출 → 독립검증 아님)
+  reference_price: PREV_CLOSE        # PREV_CLOSE | LAST_FILL | WEIGHTED
+  weighted_close_weight: "0.5"
+  buy_outer_pct: "-0.009"
+  buy_inner_pct: "-0.004"
+  sell_inner_pct: "0.004"
+  sell_outer_pct: "0.009"
+  sell_target_pct: "0.02"
+  # 매도 수량 가설: 전일 매수수량을 내부/외부 매도에 분할, 나머지 일부를 목표 매도
+  sell_qty_model: PREV_BUY_SPLIT     # PREV_BUY_SPLIT | HOLDING_RATIO
+  sell_target_holding_ratio: "0.09"
+
+recovery:
+  center_price: EMA_STATE      # V8. (V16: PREV_CLOSE)  LAST_FILL | PREV_CLOSE | WEIGHTED | EMA_STATE
+  center_prev_weight: "0.63"   # V8 무체결: C=C_prev×0.63+종가×0.37 / 체결: C=체결가×0.63+종가×0.37
+  center_close_weight: "0.37"
+  # center_price_v16: PREV_CLOSE     # LAST_FILL | PREV_CLOSE | WEIGHTED  (시세 검증: 전일종가 기준 MAPE 0.8% vs 체결가 기준 1.4~4.8%)
+  weighted_close_weight: "0.5"
+  buy_spread_pct: "0.0461"     # V8: 라오어 12/18→12/21 무체결 구간 EMA 역산 (V16: "0.036")
+  # buy_spread_pct_v16: "0.036"      # 전일종가 대비 매수 할인 중앙값 (11/11~12/08, 일별 2.4~6.8% 변동)
+  lower_sell_price_model: CLOSE_PLUS_USD   # V8: 하단 = 전일종가 + 1.52달러 (V16: CENTER_SPREAD = 중심×(1+sell_spread_pct))
+  lower_sell_offset_usd: "1.52"
+  sell_spread_pct: "0.037"     # 전일종가 대비 하단 매도 할증 중앙값 (일별 2.2~6.7% 변동)
+  spread_model: FIXED          # FIXED | ATR  (ATR은 시세 데이터 필요)
+  atr_multiplier: "0.5"
+  buy_qty_model: FIXED_BUDGET  # FIXED_BUDGET | CASH_RATIO | PREV_SELL_PROCEEDS
+  buy_budget_usd: "180"        # 최근 매수 주문금액 평균 약 180 USD (REFERENCE 관측)
+  # 2026-12-10 사용자 결정: LIVE 수량을 계좌 규모에 맞춤.
+  # 2026-12-11 수정: 1.8% 는 PRIVACY 2025년 원금(1만달러) 기준이라 현재 PRIVACY 계좌(현금 약 297, 120주)와 안 맞음
+  # 2026-12-11 PRIVACY 백데이터 추정 (scripts/buy_rule_estimate.py, 회복구간 11/24~12/08, 현금부족일 11/25 제외 8일):
+  #   매수금액 / 계좌 총평가액(현금+보유×전일종가) 중앙값 3.07%, leave-one-out 오차 8.2%
+  #   (고정 금액 가설 10.8%) → LIVE 매수금액 = 계좌 총평가액 × 3.07% (주문가능금액 한도 내). 표본 8일이라 확정 아님
+  buy_budget_by_account: {LIVE: PRINCIPAL_RATIO}
+  buy_budget_principal_ratio: "0.0307"
+  buy_cash_ratio: "0.5"
+  qty_rounding: FLOOR          # FLOOR | CEIL | ROUND
+  lower_sell_qty_model: LAST_BUY_FILL   # LAST_BUY_FILL | HOLDING_RATIO | FIXED
+  lower_sell_holding_ratio: "0.04"
+  lower_sell_fixed_qty: 4
+  # 계좌 규모 보정(2026-12-10 사용자 결정): LIVE 보유 237주 / PRIVACY 약 120주 ≈ 1.98
+  #  - 하단 매도: 자기 계좌 직전 매수체결이 없을 때 쓰는 고정값에 곱함
+  #  - 상단/중단 CARRY: from_date 이전 주문(=PRIVACY 수량)을 이어받을 때 한 번만 곱함 (이후엔 보정된 수량을 그대로 이어받음)
+  sell_qty_scale_by_account: {LIVE: {factor: "1.98", from_date: "2026-12-11"}}
+  middle_sell_qty_model: CARRY  # CARRY(전일 수량 유지, 수동 조정) | HOLDING_RATIO
+  middle_sell_holding_ratio: "0.05"
+  upper_sell_qty_model: CARRY   # 실제 계좌에 11주 고정 적용 금지 → 초기값은 계좌별로 설정
+  upper_decay_factor: "0.999"
+  upper_weekday_rule: DAILY   # V8: 매 주문일 ×0.999 (V16: MON_HOLD_TUE_DOUBLE)
+  # upper_weekday_rule_v16: MON_HOLD_TUE_DOUBLE  # DAILY | MON_HOLD_TUE_DOUBLE
+  middle_decay_model: LINEAR   # V8: 직전 중단가 - 0.13 (V16: PREV_RATIO)
+  # middle_decay_model_v16: PREV_RATIO           # PREV_RATIO(직전 중단/상단 비율 유지) | RATIO_OF_UPPER | LINEAR
+  middle_upper_ratio: "0.786"
+  middle_linear_decay: "0.13"   # V8 (이전 0.12)
+
+depleted:
+  keep_sell_orders: true

@@ -1,0 +1,102 @@
+from datetime import date
+from decimal import Decimal as Dm
+
+import pytest
+
+from src.vr import vr5
+from src.vr.runner import init_state, reconcile, roll_cycle, fills_since
+
+P = vr5.VRParams()
+
+
+def test_v_update_basic_formula():
+    assert vr5.next_v("8917.10", "2989.09", 10) == Dm("9216.01")
+    assert vr5.next_v("8917.10", "2989.09", 10, "100") == Dm("9316.01")
+
+
+def test_band_15pct():
+    low, high = vr5.bands("10000", "0.15")
+    assert (low, high) == (Dm("8500.00"), Dm("11500.00"))
+
+
+def test_pool_75pct_cap_stops_before_exceeding():
+    pool = Dm("2989.09")
+    cap = pool * Dm("0.75")
+    rungs = vr5.buy_ladder("8917.10", 230, cap, P)
+    cost = sum(r.price * (1 + P.fee_rate) for r in rungs)
+    assert cost <= cap
+    nxt = vr5.round_buy_price(vr5.bands("8917.10", P.band)[0] / (230 + len(rungs) + 1))
+    assert cost + nxt * (1 + P.fee_rate) > cap          # 한 단계 더 사면 한도 초과
+    assert all(r.qty == 1 for r in rungs)
+    assert [r.price for r in rungs] == sorted([r.price for r in rungs], reverse=True)
+
+
+def test_buy_and_sell_prices_follow_formula_with_tick_rounding():
+    low, high = vr5.bands("8917.10", "0.15")
+    b = vr5.buy_ladder("8917.10", 230, 1000, P)
+    s = vr5.sell_ladder("8917.10", 230, P)
+    assert b[0].price == Dm("32.81")            # 7579.535/231 = 32.8118 → 내림
+    assert b[0].price == (low / 231).quantize(Dm("0.01"), rounding="ROUND_FLOOR")
+    assert s[0].price == (high / 229).quantize(Dm("0.01"), rounding="ROUND_CEILING")
+    assert len(s) == 229 and s[-1].price == (high / 1).quantize(Dm("0.01"), rounding="ROUND_CEILING")
+    for r in b + s:
+        assert r.price == r.price.quantize(Dm("0.01"))
+
+
+def test_10_trading_days_skip_holidays():
+    assert vr5.add_trading_days(date(2026, 12, 28), 10) == date(2027, 1, 12)   # 1/1 휴장 제외
+    assert vr5.add_trading_days(date(2026, 12, 23), 1) == date(2026, 12, 24)
+    assert vr5.add_trading_days(date(2026, 12, 24), 1) == date(2026, 12, 28)   # 12/25 휴장, 주말
+    assert vr5.first_trading_day_on_or_after(date(2026, 12, 27)) == date(2026, 12, 28)
+
+
+def test_merge_keeps_qty_and_uses_far_price():
+    rungs = vr5.sell_ladder("8917.10", 230, P)[:40]
+    m = vr5.merge(rungs, 15)
+    assert len(m) <= 15 and sum(r.qty for r in m) == 40
+    assert m[0].price == rungs[m[0].level - 1].price and m[0].price >= rungs[0].price
+
+
+def test_window_filters_unreachable_levels():
+    s = vr5.sell_ladder("8917.10", 230, P)
+    w = vr5.window(s, "38.77", "0.30")
+    assert w and all(r.price <= Dm("38.77") * Dm("1.3") for r in w)
+
+
+def test_duplicate_order_prevention():
+    td = date(2026, 12, 28)
+    b = vr5.buy_ladder("8917.10", 230, 500, P)
+    keys = {vr5.client_key(td, 1, r) for r in b[:3]}
+    left = vr5.dedupe(keys, td, 1, b)
+    assert len(left) == len(b) - 3
+    assert vr5.dedupe(set(), td, 1, b + b) == b            # 같은 계획 두 번 → 한 번만
+
+
+def test_plan_day_respects_orderable_cash_and_holdings():
+    dp = vr5.plan_day("8917.10", 230, "2989.09", "2241.82", "0", "100", "38.77", P)
+    assert sum(r.amount() for r in dp.buys) <= 100
+    assert sum(r.qty for r in dp.sells) <= 230
+
+
+def _snap(qty=230, cash="3049.08", active=(), ex=()):
+    return {"asof_kst": "x", "qty": qty, "orderable_usd": cash, "prev_close": "38.77", "prev_close_date": "2026-12-24",
+            "active_reserved": list(active), "executions": list(ex)}
+
+
+def test_init_and_reconcile_mismatch_stops():
+    st = init_state(date(2026, 12, 28), _snap(), P)
+    assert st["V"] == "8917.10" and st["next_update_date"] == "2027-01-12"
+    assert st["cycle_buy_cap"] == "2286.81"
+    assert reconcile(st, _snap(), date(2026, 12, 29), P) == []
+    assert reconcile(st, _snap(qty=231), date(2026, 12, 29), P)           # 체결 기록 없이 수량 변함
+    ex = [{"oder_date": "20261228", "side": "BUY", "qty": "1", "amount": "32.95"}]
+    assert reconcile(st, _snap(qty=231, cash="3016.13", ex=ex), date(2026, 12, 29), P) == []
+    assert reconcile(st, _snap(cash="2000"), date(2026, 12, 29), P)        # 현금 불일치
+    assert reconcile(st, _snap(active=[{"rsev_acpt_srno": 1}]), date(2026, 12, 29), P)  # 모르는 예약주문
+
+
+def test_roll_cycle():
+    st = init_state(date(2026, 12, 28), _snap(), P)
+    st = roll_cycle(st, _snap(cash="3000"), date(2027, 1, 12), P)
+    assert st["cycle_no"] == 2 and st["V"] == str(vr5.next_v("8917.10", "3000", 10))
+    assert st["next_update_date"] == "2027-01-27"   # 1/19 휴장

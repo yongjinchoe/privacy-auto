@@ -1,0 +1,41 @@
+name: vr5
+# VR5.0 기본(G=10). 수동 실행 전용, 예약(cron) 없음. 현재는 DRY_RUN 계획표만 만든다: 계좌 조회만 하고 주문·취소·상태 변경 없음.
+# 실주문 단계는 사용자 승인 후 별도로 추가한다 (runner --live + LIVE_CONFIRM=true + risk.yaml 잠금 해제가 모두 필요).
+on:
+  workflow_dispatch:
+    inputs:
+      trade_date:
+        description: "미국 거래일 YYYY-MM-DD (비우면 오늘 기준)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: privacy-auto-state
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: VR5.0 dry-run plan (read-only)
+        env:
+          DRY_RUN: "true"
+          LIVE_CONFIRM: "false"
+          MERITZ_APP_KEY: ${{ secrets.MERITZ_APP_KEY }}
+          MERITZ_APP_SECRET: ${{ secrets.MERITZ_APP_SECRET }}
+          MERITZ_MAC_ADDRESS: ${{ secrets.MERITZ_MAC_ADDRESS }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          if [ -n "${{ inputs.trade_date }}" ]; then python -m src.vr.runner plan --trade-date "${{ inputs.trade_date }}"; else python -m src.vr.runner plan; fi
+      - name: persist
+        if: always()
+        run: |
+          git config user.name "privacy-auto-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add out/vr5 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "vr5 dry-run plan $(date -u +%F)" && git pull --rebase && git push)

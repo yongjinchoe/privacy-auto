@@ -35,6 +35,9 @@ endpoints:
 order_codes:
   limit_vwap:         {field: "oder_cls_code", value: "35", verified: true}     # 일반 주문 Limit VWAP
   reserve_limit_vwap: {field: "rsev_aspr_tpcd", value: "8", verified: true}     # 예약 주문 Limit VWAP
+  # VR5.0 (2026-12-27): 공식 명세 기재값. 실주문 접수 확인 전이므로 verified false → 사용자 승인 후 true
+  reserve_loc:        {field: "rsev_aspr_tpcd", value: "5", verified: false}    # 예약 LOC(장마감 지정가)
+  reserve_limit:      {field: "rsev_aspr_tpcd", value: "1", verified: false}    # 예약 지정가
   order_condition:    {field: "oder_cond_cls_code", value: "0", verified: true} # VWAP/TWAP 계열은 0
 reservation:
   oder_rsev_cls_code: "1"       # 1 일반예약 (2 기간잔량, 3 기간예약, 4 특정일주문)

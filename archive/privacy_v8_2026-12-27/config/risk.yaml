@@ -1,0 +1,26 @@
+# 안전장치 설정. 기본값은 가장 보수적.
+dry_run: false                 # 2026-12-09 사용자 실전 승인(결정 카드). 되돌리려면 true
+live_enabled: true             # 실계좌 주문 기능 (2026-12-09 사용자 승인)
+live_approval_file: state/LIVE_APPROVED   # 사용자가 직접 생성해야 하는 승인 파일 (내용: 승인일자 및 서명)
+kill_switch_file: state/KILL_SWITCH       # 존재하면 모든 주문 중단
+allowed_symbols: [SOXL]
+# 하루 최대 매수: "STRATEGY" = PRIVACY 매매 룰(원금 × daily_buy_budget_ratio)을 상한으로 사용 (사용자 지시 2026-12-08)
+# 숫자를 넣으면 그 달러 금액이 추가 상한이 됨. 어떤 경우에도 주문가능금액을 넘지 않음.
+max_daily_buy_usd: "STRATEGY"
+max_single_order_usd: "STRATEGY"
+max_order_qty: 200
+min_cash_reserve_usd: "0"
+max_holding_qty: 2000
+# 가격 범위를 벗어난 주문 처리: BLOCK_ALL = 하나라도 있으면 그날 전체 중단(기존 동작) | SKIP_ORDER = 그 주문만 제외하고 알림
+# 매수 제외분은 장부에 남아도 다음 날 새로 계산된다. 인증·잔고·시세·휴장·한도 위반은 어느 쪽이든 전체 중단.
+out_of_range_order: SKIP_ORDER
+max_price_deviation_pct: "0.25"   # 기준가 대비 주문가 괴리 한도 (이상치 차단)
+# 시세 유효성은 경과 시간이 아니라 거래 세션으로 판단한다 (src/core/quote_guard.py).
+extra_market_closures: []          # 달력에 없는 임시 휴장일. 예: [2025-01-09]
+order_type: LIMIT_VWAP            # 다른 주문유형으로 대체 금지
+allow_order_type_fallback: false  # 반드시 false
+# 예약주문 제출 허용 시간대(한국시간). 메리츠 해외 예약주문 접수 가능 시간은 공식 확인 전이므로 보수적으로 설정.
+order_window_kst: ["09:00", "21:00"]   # 18:30 예비 제출 포함
+order_window_verified: true
+# 2026-12-09: 접수 가능 시간은 메리츠 공식 답변 전. 시간 외 제출은 증권사가 거절(오류 응답)하므로 다른 주문유형 대체·재시도 없이
+# 중단·알림만 됨. 13:00 KST 제출이 거절되면 텔레그램으로 알림.
