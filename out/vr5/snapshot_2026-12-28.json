@@ -1,10 +1,21 @@
 {
-  "asof_kst": "2026-12-27T21:55:20+09:00",
+  "asof_kst": "2026-12-27T21:58:10+09:00",
   "qty": 230,
   "orderable_usd": "3049.0800",
   "usd_deposit": "357.750",
   "prev_close_date": "2026-12-24",
   "prev_close": "38.7700",
-  "active_reserved": [],
+  "active_reserved": [
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10361,
+      "seln_byov_clcd": "2",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 1,
+      "ovrs_stck_oder_prc": 27.16,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    }
+  ],
   "executions": []
 }
