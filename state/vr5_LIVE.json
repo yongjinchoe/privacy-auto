@@ -13,6 +13,17 @@
   "cycle_buy_cap": "2286.81",
   "shares_at_cycle_start": 230,
   "cash_at_cycle_start": "3049.08",
-  "submitted": {},
+  "submitted": {
+    "2026-12-28": [
+      {
+        "client_key": "VR5-20261228-C1-BUY-L49_49-27.16-1",
+        "side": "BUY",
+        "price": "27.16",
+        "qty": 1,
+        "status": "ACCEPTED",
+        "broker_order_no": "10361"
+      }
+    ]
+  },
   "history": []
 }
