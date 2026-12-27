@@ -213,7 +213,7 @@ def cmd_plan(args) -> int:
     spent = bamt * (1 + p.fee_rate)
     dp = vr5.plan_day(st["V"], int(snap["qty"]), st["pool_at_cycle_start"], st["cycle_buy_cap"], spent,
                       snap["orderable_usd"], snap["prev_close"], p)
-    keys = {o["client_key"] for o in st.get("submitted", {}).get(trade_date.isoformat(), [])}
+    keys = {o["client_key"] for o in st.get("submitted", {}).get(trade_date.isoformat(), []) if o.get("status") != "ERROR"}
     dp.buys = vr5.dedupe(keys, trade_date, st["cycle_no"], dp.buys)
     dp.sells = vr5.dedupe(keys, trade_date, st["cycle_no"], dp.sells)
     if args.only_lowest_buy:
@@ -234,7 +234,7 @@ def cmd_plan(args) -> int:
 def submit_live(trade_date, st, dp, p):
     from src.broker.base import BrokerOrder
     from src.broker.meritz_api import MeritzAPI
-    api = MeritzAPI()
+    api = MeritzAPI(allow_orders=True)   # live_gate 통과 후에만 호출됨
     day = st.setdefault("submitted", {}).setdefault(trade_date.isoformat(), [])
     for r in dp.buys + dp.sells:
         k = vr5.client_key(trade_date, st["cycle_no"], r)

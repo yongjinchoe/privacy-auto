@@ -13,17 +13,6 @@
   "cycle_buy_cap": "2286.81",
   "shares_at_cycle_start": 230,
   "cash_at_cycle_start": "3049.08",
-  "submitted": {
-    "2026-12-28": [
-      {
-        "client_key": "VR5-20261228-C1-BUY-L49_49-27.16-1",
-        "side": "BUY",
-        "price": "27.16",
-        "qty": 1,
-        "status": "ERROR",
-        "error": "주문 기능 비활성 (DRY_RUN 또는 미승인)"
-      }
-    ]
-  },
+  "submitted": {},
   "history": []
 }
