@@ -123,7 +123,21 @@ def snapshot_asof(df: pd.DataFrame, trade_date: date):
     row = hist.iloc[-1]
     if row["close"] != row["close"]:
         raise MarketDataError(f"{hist.index[-1]} 종가 없음 (시세 제공처 미반영)")
+    check_bar(hist)
     return row, hist.index[-1]
+
+
+def check_bar(hist: pd.DataFrame) -> None:
+    """마지막 일봉이 정상 수집된 값인지 확인. 제공처가 전일 봉을 새 날짜로 복사하는 장애도 잡는다."""
+    cols = [c for c in ("open", "high", "low", "close", "volume") if c in hist.columns]
+    row, day = hist.iloc[-1], hist.index[-1]
+    if not np.isfinite(float(row["close"])) or float(row["close"]) <= 0:
+        raise MarketDataError(f"{day} 종가 이상 {row['close']}")
+    if {"high", "low"} <= set(cols) and row["high"] == row["high"] and row["low"] == row["low"]:
+        if not float(row["low"]) * 0.999 <= float(row["close"]) <= float(row["high"]) * 1.001:
+            raise MarketDataError(f"{day} 종가가 고가·저가 범위를 벗어남")
+    if len(hist) > 1 and len(cols) == 5 and all(row[c] == hist.iloc[-2][c] for c in cols):
+        raise MarketDataError(f"{day} 일봉이 {hist.index[-2]} 과 완전히 같음 (수집 장애 의심)")
 
 
 def quote_time_for(asof_day: date) -> datetime:

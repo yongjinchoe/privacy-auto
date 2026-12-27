@@ -8,6 +8,7 @@ from pathlib import Path
 from src.core import market_calendar as cal
 from src.core.config import ROOT
 from src.core.money import D, tick_size
+from src.core.quote_guard import QuoteInvalid, check_quote_session
 from src.strategy.base import AccountState, OrderIntent
 
 
@@ -15,17 +16,23 @@ class RiskViolation(Exception):
     pass
 
 
+def _closures(risk_cfg: dict) -> frozenset:
+    """달력에 없는 임시 휴장(국장 등). YAML 은 날짜를 date 로 읽지만 문자열도 받는다."""
+    return frozenset(d if isinstance(d, date) else date.fromisoformat(str(d))
+                     for d in risk_cfg.get("extra_market_closures") or [])
+
+
 @dataclass
 class RiskContext:
     trade_date: date
     account: AccountState
     reference_price: object            # 이상치 검증 기준가 (전일 종가 또는 직전 체결가)
-    quote_time: datetime | None        # 기준 시세 시각 (UTC aware)
+    quote_time: datetime | None = None # 참고용(기록). 유효성은 quote_asof 의 거래 세션으로 판단
     open_sell_qty: int = 0             # 이미 걸려있는 미체결 매도 수량
     today_buy_amount: object = D(0)    # 당일 이미 접수된 매수 금액
     balance_matched: bool = True       # 대사 결과
     auth_ok: bool = True
-    quote_asof: date | None = None     # 기준 시세(종가) 일자. 직전 거래일보다 오래되면 차단
+    quote_asof: date | None = None     # 기준 시세(종가)의 거래 세션. 마지막 종료 세션과 다르면 차단
 
 
 class RiskManager:
@@ -55,13 +62,10 @@ class RiskManager:
             raise RiskViolation(f"{ctx.trade_date} 는 NYSE 휴장일")
         if ctx.reference_price is None:
             raise RiskViolation("기준 시세 없음 → 추정 주문 금지")
-        if ctx.quote_time is None:
-            raise RiskViolation("시세 시각 없음")
-        if ctx.quote_asof is not None and ctx.quote_asof < cal.prev_trading_day(ctx.trade_date):
-            raise RiskViolation(f"오래된 시세 사용 차단 (기준일 {ctx.quote_asof}, 필요 {cal.prev_trading_day(ctx.trade_date)})")
-        age_min = (now - ctx.quote_time).total_seconds() / 60
-        if age_min > float(c["max_quote_age_minutes"]):
-            raise RiskViolation(f"오래된 시세 사용 차단 ({age_min:.0f}분 경과)")
+        try:
+            check_quote_session(ctx.quote_asof, ctx.trade_date, now, _closures(c))
+        except QuoteInvalid as exc:
+            raise RiskViolation(f"[{exc.code}] {exc}") from exc
         if ctx.account.account_type != self.scfg["account_type"]:
             raise RiskViolation(f"계좌 구분 불일치: 상태={ctx.account.account_type} 설정={self.scfg['account_type']}")
 

@@ -12,7 +12,7 @@ QT = datetime(2026, 12, 7, 21, 0, tzinfo=timezone.utc)
 
 def rc(**kw):
     base = dict(trade_date=date(2026, 12, 8), account=AccountState("PAPER", D("300"), 124, D("85")),
-                reference_price=D("33.11"), quote_time=QT)
+                reference_price=D("33.11"), quote_time=QT, quote_asof=date(2026, 12, 7))
     base.update(kw)
     return RiskContext(**base)
 
@@ -39,7 +39,7 @@ def test_ok(rm):
     ({"account": AccountState("PAPER", D("100"), 124, D(85))}, [buy()], "주문가능금액"),
     ({}, [sell(q=125)], "보유수량"),
     ({"trade_date": date(2026, 11, 26)}, [buy()], "휴장"),
-    ({"quote_time": datetime(2026, 12, 1, tzinfo=timezone.utc)}, [buy()], "오래된"),
+    ({"quote_asof": None}, [buy()], "기준일 없음"),
     ({"reference_price": None}, [buy()], "기준 시세"),
     ({"balance_matched": False}, [buy()], "잔고 불일치"),
     ({"auth_ok": False}, [buy()], "인증"),
