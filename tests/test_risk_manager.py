@@ -28,6 +28,7 @@ def sell(p="34.38", q=4, leg="SELL_LOWER"):
 @pytest.fixture
 def rm(rcfg, scfg, tmp_path):
     scfg["account_type"] = "PAPER"
+    rcfg["out_of_range_order"] = "BLOCK_ALL"     # 제외 방식(SKIP_ORDER)은 test_out_of_range.py 에서 검증
     return RiskManager(rcfg, scfg, root=tmp_path)
 
 

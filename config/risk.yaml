@@ -13,7 +13,7 @@ min_cash_reserve_usd: "0"
 max_holding_qty: 2000
 # 가격 범위를 벗어난 주문 처리: BLOCK_ALL = 하나라도 있으면 그날 전체 중단(기존 동작) | SKIP_ORDER = 그 주문만 제외하고 알림
 # 매수 제외분은 장부에 남아도 다음 날 새로 계산된다. 인증·잔고·시세·휴장·한도 위반은 어느 쪽이든 전체 중단.
-out_of_range_order: BLOCK_ALL
+out_of_range_order: SKIP_ORDER
 max_price_deviation_pct: "0.25"   # 기준가 대비 주문가 괴리 한도 (이상치 차단)
 # 시세 유효성은 경과 시간이 아니라 거래 세션으로 판단한다 (src/core/quote_guard.py).
 extra_market_closures: []          # 달력에 없는 임시 휴장일. 예: [2025-01-09]

@@ -31,7 +31,8 @@ def rm(rcfg, scfg, tmp_path):
     return RiskManager(dict(rcfg), scfg, root=tmp_path)
 
 
-def test_default_keeps_blocking_everything(rm, orders):
+def test_block_all_mode_blocks_everything(rm, orders):
+    rm.cfg["out_of_range_order"] = "BLOCK_ALL"
     with pytest.raises(RiskViolation, match="과도하게 낮음"):
         rm.check(orders, ctx(), now=NOW)
 
