@@ -100,3 +100,32 @@ def test_roll_cycle():
     st = roll_cycle(st, _snap(cash="3000"), date(2027, 1, 12), P)
     assert st["cycle_no"] == 2 and st["V"] == str(vr5.next_v("8917.10", "3000", 10))
     assert st["next_update_date"] == "2027-01-27"   # 1/19 휴장
+
+
+def test_next_day_reregisters_window_levels_without_refilling_or_breaking_cap():
+    """1일차 종가 30 으로 하락 → 매수 일부 체결 → 2일차: 빠졌던 하단 단계가 들어오고, 체결분은 다시 안 나가고, 사이클 한도 유지."""
+    from src.vr.runner import init_state, reconcile, fills_since
+    snap1 = _snap()
+    st = init_state(date(2026, 12, 28), snap1, P)
+    cap = Dm(st["cycle_buy_cap"])
+    d1 = vr5.plan_day(st["V"], 230, st["pool_at_cycle_start"], cap, 0, snap1["orderable_usd"], "38.77", P)
+    low1 = min(r.price for r in d1.buys)
+    filled = [r for r in d1.buys if r.price >= Dm("30.00")]          # LOC 매수: 종가 ≤ 주문가면 체결
+    fq = sum(r.qty for r in filled)
+    famt = sum(r.amount() for r in filled)
+    ex = [{"oder_date": "20261228", "side": "BUY", "qty": str(fq), "amount": str(famt)}]
+    snap2 = _snap(qty=230 + fq, cash=str(Dm("3049.08") - famt), ex=ex)
+    snap2["prev_close"] = "30.00"
+    assert reconcile(st, snap2, date(2026, 12, 29), P) == []
+    _, bamt, _, _ = fills_since(snap2, date(2026, 12, 28))
+    spent = bamt * (1 + P.fee_rate)
+    d2 = vr5.plan_day(st["V"], 230 + fq, st["pool_at_cycle_start"], cap, spent, snap2["orderable_usd"], "30.00", P)
+    # 1) 1일차 ±30% 밖이던 더 낮은 단계가 2일차에 등록됨
+    assert min(r.price for r in d2.buys) < low1
+    # 2) 체결된 단계는 다시 안 나감: 2일차 첫 단계 = low/(보유+1), 1일차 체결가들보다 낮음
+    assert max(r.price for r in d2.buys) < min(r.price for r in filled)
+    assert d2.buy_full[0].level == 1 and d2.buy_full[0].price == vr5.round_buy_price(vr5.bands(st["V"], P.band)[0] / (230 + fq + 1))
+    # 3) 사이클 누적 매수 (체결 + 2일차 전체 사다리) ≤ 한도
+    assert spent + sum(r.price * (1 + P.fee_rate) for r in d2.buy_full) <= cap
+    # 매도도 보유수량 기준으로 다시 계산
+    assert sum(r.qty for r in d2.sells) <= 230 + fq

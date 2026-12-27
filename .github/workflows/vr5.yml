@@ -1,6 +1,7 @@
 name: vr5
-# VR5.0 기본(G=10). 수동 실행 전용, 예약(cron) 없음. 현재는 DRY_RUN 계획표만 만든다: 계좌 조회만 하고 주문·취소·상태 변경 없음.
-# 실주문 단계는 사용자 승인 후 별도로 추가한다 (runner --live + LIVE_CONFIRM=true + risk.yaml 잠금 해제가 모두 필요).
+# VR5.0 기본(G=10). 수동 실행 전용(cron 없음, 정기 실행은 세션 예약 작업이 dispatch).
+# mode=plan: DRY_RUN 계획표만. mode=live_test: 가장 낮은 매수 1건만 실주문. mode=live: 그날 계획 전체 실주문.
+# 실주문은 LIVE_CONFIRM=true + risk.yaml(live_strategy VR5, 잠금 해제) + KILL_SWITCH 없음 일 때만. 취소 기능 없음.
 on:
   workflow_dispatch:
     inputs:
@@ -8,6 +9,10 @@ on:
         description: "미국 거래일 YYYY-MM-DD (비우면 오늘 기준)"
         required: false
         default: ""
+      mode:
+        description: "plan | live_test | live"
+        required: false
+        default: "plan"
 permissions:
   contents: write
 concurrency:
@@ -22,20 +27,27 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
-      - name: VR5.0 dry-run plan (read-only)
+      - name: VR5.0 run
         env:
-          DRY_RUN: "true"
-          LIVE_CONFIRM: "false"
+          DRY_RUN: ${{ (inputs.mode == 'live' || inputs.mode == 'live_test') && 'false' || 'true' }}
+          LIVE_CONFIRM: ${{ (inputs.mode == 'live' || inputs.mode == 'live_test') && 'true' || 'false' }}
+          LIVE_ENABLED: ${{ vars.LIVE_ENABLED }}
           MERITZ_APP_KEY: ${{ secrets.MERITZ_APP_KEY }}
           MERITZ_APP_SECRET: ${{ secrets.MERITZ_APP_SECRET }}
           MERITZ_MAC_ADDRESS: ${{ secrets.MERITZ_MAC_ADDRESS }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
-          if [ -n "${{ inputs.trade_date }}" ]; then python -m src.vr.runner plan --trade-date "${{ inputs.trade_date }}"; else python -m src.vr.runner plan; fi
+          ARGS=""
+          if [ -n "${{ inputs.trade_date }}" ]; then ARGS="--trade-date ${{ inputs.trade_date }}"; fi
+          case "${{ inputs.mode }}" in
+            live) ARGS="$ARGS --live" ;;
+            live_test) ARGS="$ARGS --live --only-lowest-buy" ;;
+          esac
+          python -m src.vr.runner plan $ARGS
       - name: persist
         if: always()
         run: |
           git config user.name "privacy-auto-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add out/vr5 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "vr5 dry-run plan $(date -u +%F)" && git pull --rebase && git push)
+          git add out/vr5 state/vr5_LIVE.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "vr5 ${{ inputs.mode }} $(date -u +%F)" && git pull --rebase && git push)

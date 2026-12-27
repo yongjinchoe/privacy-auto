@@ -82,6 +82,9 @@ def test_live_disabled_by_default(rm, tmp_path, rcfg):
     p = tmp_path / rcfg["live_approval_file"]
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text("approved")
+    rm.cfg["live_strategy"] = "VR5"
+    assert rm.live_allowed() is False          # LIVE 가 VR5.0 전용이면 PRIVACY 경로 차단
+    rm.cfg["live_strategy"] = "PRIVACY"
     assert rm.live_allowed() is True
 
 

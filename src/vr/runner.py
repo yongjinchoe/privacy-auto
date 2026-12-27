@@ -140,6 +140,8 @@ def live_gate() -> list[str]:
     risk = yaml.safe_load((ROOT / "config" / "risk.yaml").read_text())
     if risk.get("dry_run", True) or not risk.get("live_enabled", False):
         why.append("risk.yaml 잠금 (dry_run/live_enabled)")
+    if str(risk.get("live_strategy", "")).upper() != "VR5":
+        why.append("risk.yaml live_strategy 가 VR5 아님")
     if not (ROOT / risk["live_approval_file"]).exists():
         why.append("승인 파일 없음")
     if (ROOT / risk["kill_switch_file"]).exists():
@@ -214,6 +216,10 @@ def cmd_plan(args) -> int:
     keys = {o["client_key"] for o in st.get("submitted", {}).get(trade_date.isoformat(), [])}
     dp.buys = vr5.dedupe(keys, trade_date, st["cycle_no"], dp.buys)
     dp.sells = vr5.dedupe(keys, trade_date, st["cycle_no"], dp.sells)
+    if args.only_lowest_buy:
+        dp.buys, dp.sells = dp.buys[-1:], []
+        if dp.buys and dp.buys[0].qty != 1:
+            raise StopRun("시험 주문은 1주여야 함")
     blocked = live_gate()
     if args.live and not blocked:
         status = "LIVE"
@@ -254,6 +260,7 @@ def main(argv=None):
     pl.add_argument("--trade-date")
     pl.add_argument("--snapshot")
     pl.add_argument("--live", action="store_true", help="게이트를 모두 통과할 때만 실주문")
+    pl.add_argument("--only-lowest-buy", action="store_true", help="첫 시험: 가장 낮은 매수 1건만 등록")
     args = ap.parse_args(argv)
     try:
         return cmd_plan(args)

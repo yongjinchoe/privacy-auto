@@ -48,6 +48,8 @@ class RiskManager:
     def live_allowed(self) -> bool:
         if self.cfg.get("dry_run", True) or not self.cfg.get("live_enabled", False):
             return False
+        if str(self.cfg.get("live_strategy", "PRIVACY")).upper() != "PRIVACY":   # 2026-12-27 LIVE 는 VR5.0 전용 → V8 경로 차단
+            return False
         return (self.root / self.cfg["live_approval_file"]).exists()
 
     def check(self, intents: list[OrderIntent], ctx: RiskContext, now: datetime | None = None) -> list[OrderIntent]:

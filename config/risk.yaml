@@ -1,6 +1,7 @@
 # 안전장치 설정. 기본값은 가장 보수적.
-dry_run: true                  # 2026-12-27 VR5.0 전환 준비: 사용자 승인 전 실주문 금지 (이전 false, 2026-12-09 승인)
-live_enabled: false            # 2026-12-27 VR5.0 전환 준비로 잠금 (이전 true)
+dry_run: false                 # 2026-12-27 21:50 KST 사용자 VR5.0 실전 승인 (V8 는 live_strategy 로 차단)
+live_enabled: true             # 2026-12-27 VR5.0 실전 승인
+live_strategy: VR5              # LIVE 실주문은 VR5.0 실행기만 (PRIVACY V8 submit/override 차단)
 live_approval_file: state/LIVE_APPROVED   # 사용자가 직접 생성해야 하는 승인 파일 (내용: 승인일자 및 서명)
 kill_switch_file: state/KILL_SWITCH       # 존재하면 모든 주문 중단
 allowed_symbols: [SOXL]
