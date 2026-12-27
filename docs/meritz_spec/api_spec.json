@@ -1,6 +1,6 @@
 {
   "title" : "메리츠증권 Open API 명세",
-  "generatedAt" : "2026-12-27 21:56:55",
+  "generatedAt" : "2026-12-27 21:56:58",
   "groups" : [ {
     "name" : "OAuth 인증",
     "apis" : [ {
