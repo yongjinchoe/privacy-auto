@@ -126,6 +126,44 @@ def main():
                     st = "체결" if hit else "미체결"
             orows.append([f"{td}|{acct}|{o['leg']}", td, acct, d["mode"], o["side"], o["leg"], o["price"], o["qty"],
                           o.get("amount", ""), st, fq, fp])
+    # VR5.0 (2026-12-28~): state/vr5_LIVE.json 에 기록된 실제 예약주문. 체결은 체결내역(주문가격·매매구분)으로 매칭
+    vr = _read("state/vr5_LIVE.json", {}) or {}
+    vex = {}
+    def _add_ex(td_, side_, price_, q_, amt_):
+        k = (td_, side_, f"{float(price_):.2f}")
+        a = vex.setdefault(k, [0.0, 0.0])
+        a[0] += q_
+        a[1] += amt_
+    seen_ex = set()
+    if snap:
+        for e in snap.get("executions", []):
+            key = (str(e.get("oder_date")), str(e.get("oder_no")), str(e.get("cntg_no")))
+            seen_ex.add(key)
+            if e.get("ovrs_stck_oder_prc") not in (None, ""):
+                _add_ex(snap.get("us_date"), "BUY" if str(e.get("seln_byov_clcd")) == "2" else "SELL",
+                        e["ovrs_stck_oder_prc"], float(e.get("cntg_dqty") or 0), float(e.get("cntg_camt") or 0))
+    for f in sorted((ROOT / "out/vr5").glob("snapshot_*.json")) if (ROOT / "out/vr5").exists() else []:
+        for e in (_read(str(f.relative_to(ROOT)), {}) or {}).get("executions", []):
+            od = str(e.get("oder_date") or "")
+            if not e.get("order_price") or len(od) != 8 or (snap and snap.get("us_date") == f"{od[:4]}-{od[4:6]}-{od[6:]}"):
+                continue
+            _add_ex(f"{od[:4]}-{od[4:6]}-{od[6:]}", e["side"], e["order_price"], float(e["qty"]), float(e["amount"]))
+    last_known = snap.get("us_date", "") if snap else ""
+    vdays = sorted(vr.get("submitted", {}))[-10:]
+    vrows = []
+    for td in reversed(vdays):
+        for o in vr["submitted"][td]:
+            st = {"ACCEPTED": "접수", "ERROR": "오류"}.get(o.get("status"), o.get("status"))
+            fq, fp = "", ""
+            if st == "접수" and td <= last_known:
+                a = vex.get((td, o["side"], f"{float(o['price']):.2f}"))
+                q = int(a[0]) if a else 0
+                fq, fp = q, (round(a[1] / a[0], 4) if a and a[0] else "")
+                st = "체결" if q >= int(o["qty"]) else ("부분체결" if q else "미체결")
+            lv = o["client_key"].split("-L")[-1].split("-")[0].replace("_", "~")
+            vrows.append([f"{td}|LIVE|VR5|{o['client_key']}", td, "LIVE", "VR5.0", o["side"], f"{o['side']} L{lv}",
+                          o["price"], o["qty"], round(float(o["price"]) * int(o["qty"]), 2), st, fq, fp])
+    orows = vrows + orows
     _write("orders.csv", ["id", "trade_date", "account", "mode", "side", "leg", "price", "qty", "amount", "status",
                           "filled_qty", "fill_price"], orows)
 
@@ -134,14 +172,23 @@ def main():
     live_on = (not risk["dry_run"]) and risk["live_enabled"] and (ROOT / risk["live_approval_file"]).exists()
     kill = (ROOT / risk["kill_switch_file"]).exists()
     has_upper = any("SELL_UPPER" in v for v in (_read("state/orders_LIVE.json", {}) or {}).values())
+    is_vr = str(risk.get("live_strategy", "PRIVACY")).upper() == "VR5"
     S = [("s1", "실주문(LIVE)", "중단" if kill else ("켜짐" if live_on else "잠금"),
-          "Kill Switch 활성" if kill else "메리츠 LIMIT VWAP 예약주문 자동 제출"),
-         ("s2", "일일 자동실행", "켜짐" if auto.get("enabled") else "꺼짐", "08:30 조회 · 12:30 산출 · 13:00 제출 · 13:30 확인 · 15:30 재점검 · 18:30 예비"),
+          "Kill Switch 활성" if kill else ("VR5.0 기본(G=10) LOC 예약 자동 등록" if is_vr else "메리츠 LIMIT VWAP 예약주문 자동 제출")),
+         ("s2", "일일 자동실행", "켜짐" if (is_vr or auto.get("enabled")) else "꺼짐",
+          "평일 13:03 VR5.0 등록 · 08:52 체결 조회" if is_vr else "08:30 조회 · 12:30 산출 · 13:00 제출 · 13:30 확인 · 15:30 재점검 · 18:30 예비"),
          ("s3", "LIVE 잔고 조회", "완료" if snap else "대기", snap["asof_kst"][:16].replace("T", " ") if snap else "첫 08:30 조회 전"),
          ("s4", "예측 정확도 목표", "미달", "가격 오차 0.97% (목표 0.2%), 수량 일치 62.5% (목표 95%)"),
          ("s5", "예약 접수 시간", "완료", "낮 시간(13:00대) 접수 확인 (12/09). 거절 시 18:30 자동 재제출"),
          ("s6", "LIVE 상단·중단 매도", "켜짐" if has_upper else "대기",
           "전일 주문 이어받기" if has_upper else "시작 가격·수량 미설정")]
+    if is_vr and vr:
+        S = [x for x in S if x[0] not in ("s4", "s5", "s6")]
+        S += [("s4", "VR5.0 사이클", f"{vr['cycle_no']}회차", f"시작 {vr['cycle_start_date']} · 다음 V 갱신 {vr['next_update_date']}"),
+              ("s5", "VR5.0 V·밴드", "적용", f"V ${vr['V']} · 밴드 ±{vr['band']} "
+               f"(${(D(vr['V']) * (1 - D(vr['band']))).quantize(D('0.01'), 'ROUND_HALF_UP'):,} ~ "
+               f"${(D(vr['V']) * (1 + D(vr['band']))).quantize(D('0.01'), 'ROUND_HALF_UP'):,})"),
+              ("s6", "VR5.0 Pool", "적용", f"사이클 시작 Pool ${vr['pool_at_cycle_start']} · 매수 한도 ${vr['cycle_buy_cap']}")]
     _write("status.csv", ["id", "item", "status", "detail"], S)
     print("dashboard CSV 생성:", OUT, "종가", last["date"], px, datetime.now(timezone.utc).isoformat())
 

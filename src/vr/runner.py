@@ -64,7 +64,8 @@ def fetch_snapshot(trade_date: date, since: date | None) -> dict:
                                                        "odqt", "ovrs_stck_oder_prc", "oder_sta_date", "oder_fin_date")}
                                 for r in active],
             "executions": [{"oder_date": e.get("oder_date"), "side": "BUY" if str(e.get("seln_byov_clcd")) == "2" else "SELL",
-                            "qty": str(e.get("cntg_dqty") or 0), "amount": str(e.get("cntg_camt") or 0)} for e in ex]}
+                            "qty": str(e.get("cntg_dqty") or 0), "amount": str(e.get("cntg_camt") or 0),
+                            "order_price": str(e.get("ovrs_stck_oder_prc") or "")} for e in ex]}
 
 
 def fills_since(snap, start: date):
