@@ -216,6 +216,12 @@ def cmd_plan(args) -> int:
     keys = {o["client_key"] for o in st.get("submitted", {}).get(trade_date.isoformat(), []) if o.get("status") != "ERROR"}
     dp.buys = vr5.dedupe(keys, trade_date, st["cycle_no"], dp.buys)
     dp.sells = vr5.dedupe(keys, trade_date, st["cycle_no"], dp.sells)
+    day_recs = st.get("submitted", {}).get(trade_date.isoformat(), [])
+    already = bool(day_recs) and all(o.get("status") == "ACCEPTED" for o in day_recs) and not args.only_lowest_buy \
+        and len(day_recs) > 1
+    if already:   # 그 거래일 등록을 이미 마침 → 재계산값이 조금 달라도 추가 등록하지 않는다 (중복 방지)
+        dp.buys, dp.sells = [], []
+        dp.notes.append(f"{trade_date} 예약 {len(day_recs)}건 이미 등록됨 → 추가 등록 없음")
     if args.only_lowest_buy:
         dp.buys, dp.sells = dp.buys[-1:], []
         if dp.buys and dp.buys[0].qty != 1:
