@@ -1,8 +1,8 @@
 {
-  "asof_kst": "2026-12-27T21:58:10+09:00",
+  "asof_kst": "2026-12-28T13:04:27+09:00",
   "qty": 230,
-  "orderable_usd": "3049.0800",
-  "usd_deposit": "357.750",
+  "orderable_usd": "3049.3200",
+  "usd_deposit": "3049.320",
   "prev_close_date": "2026-12-24",
   "prev_close": "38.7700",
   "active_reserved": [
@@ -13,6 +13,256 @@
       "rsev_aspr_tpcd": "5",
       "odqt": 1,
       "ovrs_stck_oder_prc": 27.16,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10402,
+      "seln_byov_clcd": "2",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 4,
+      "ovrs_stck_oder_prc": 32.39,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10403,
+      "seln_byov_clcd": "2",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 4,
+      "ovrs_stck_oder_prc": 31.84,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10404,
+      "seln_byov_clcd": "2",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 4,
+      "ovrs_stck_oder_prc": 31.32,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10405,
+      "seln_byov_clcd": "2",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 4,
+      "ovrs_stck_oder_prc": 30.81,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10406,
+      "seln_byov_clcd": "2",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 4,
+      "ovrs_stck_oder_prc": 30.31,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10407,
+      "seln_byov_clcd": "2",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 4,
+      "ovrs_stck_oder_prc": 29.84,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10408,
+      "seln_byov_clcd": "2",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 4,
+      "ovrs_stck_oder_prc": 29.37,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10409,
+      "seln_byov_clcd": "2",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 4,
+      "ovrs_stck_oder_prc": 28.92,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10410,
+      "seln_byov_clcd": "2",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 4,
+      "ovrs_stck_oder_prc": 28.49,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10411,
+      "seln_byov_clcd": "2",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 4,
+      "ovrs_stck_oder_prc": 28.07,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10412,
+      "seln_byov_clcd": "2",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 4,
+      "ovrs_stck_oder_prc": 27.66,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10413,
+      "seln_byov_clcd": "2",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 4,
+      "ovrs_stck_oder_prc": 27.26,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10414,
+      "seln_byov_clcd": "1",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 2,
+      "ovrs_stck_oder_prc": 44.98,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10415,
+      "seln_byov_clcd": "1",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 2,
+      "ovrs_stck_oder_prc": 45.38,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10416,
+      "seln_byov_clcd": "1",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 2,
+      "ovrs_stck_oder_prc": 45.78,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10417,
+      "seln_byov_clcd": "1",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 2,
+      "ovrs_stck_oder_prc": 46.2,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10418,
+      "seln_byov_clcd": "1",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 2,
+      "ovrs_stck_oder_prc": 46.62,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10419,
+      "seln_byov_clcd": "1",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 2,
+      "ovrs_stck_oder_prc": 47.04,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10420,
+      "seln_byov_clcd": "1",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 2,
+      "ovrs_stck_oder_prc": 47.48,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10421,
+      "seln_byov_clcd": "1",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 2,
+      "ovrs_stck_oder_prc": 47.92,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10422,
+      "seln_byov_clcd": "1",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 2,
+      "ovrs_stck_oder_prc": 48.38,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10423,
+      "seln_byov_clcd": "1",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 2,
+      "ovrs_stck_oder_prc": 48.84,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10424,
+      "seln_byov_clcd": "1",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 2,
+      "ovrs_stck_oder_prc": 49.31,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10425,
+      "seln_byov_clcd": "1",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 2,
+      "ovrs_stck_oder_prc": 49.78,
+      "oder_sta_date": "20261228",
+      "oder_fin_date": "20261228"
+    },
+    {
+      "rsev_acpt_date": "20261227",
+      "rsev_acpt_srno": 10426,
+      "seln_byov_clcd": "1",
+      "rsev_aspr_tpcd": "5",
+      "odqt": 2,
+      "ovrs_stck_oder_prc": 50.27,
       "oder_sta_date": "20261228",
       "oder_fin_date": "20261228"
     }
