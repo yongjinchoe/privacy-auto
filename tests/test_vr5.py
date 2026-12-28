@@ -149,7 +149,7 @@ def test_investment_type_ratio_and_default_config():
     cfg = yaml.safe_load(Path("config/vr5.yaml").read_text())
     p = vr5.VRParams.from_config(cfg, env={})
     assert p.investment_type == "ACCUMULATE" and p.pool_buy_limit_ratio == Dm("0.75")
-    assert p.ladder_formula == "CURRENT" and p.v_formula == "BASIC"   # 승인 전 기본값 유지
+    assert p.ladder_formula == "ORIGINAL" and p.v_formula == "BASIC"   # 2026-12-28 승인: 원문 식, 75%
     assert vr5.VRParams.from_config({**cfg, "investment_type": "LUMP"}, env={}).pool_buy_limit_ratio == Dm("0.50")
     assert vr5.VRParams.from_config({**cfg, "investment_type": "WITHDRAW"}, env={}).pool_buy_limit_ratio == Dm("0.25")
     assert vr5.VRParams.from_config({**cfg, "pool_buy_limit_ratio": "0.6"}, env={}).pool_buy_limit_ratio == Dm("0.6")
