@@ -129,3 +129,33 @@ def test_next_day_reregisters_window_levels_without_refilling_or_breaking_cap():
     assert spent + sum(r.price * (1 + P.fee_rate) for r in d2.buy_full) <= cap
     # 매도도 보유수량 기준으로 다시 계산
     assert sum(r.qty for r in d2.sells) <= 230 + fq
+
+
+def test_original_ladder_formula_first_row_uses_q():
+    from dataclasses import replace
+    o = replace(P, ladder_formula="ORIGINAL")
+    low, high = vr5.bands("8917.10", "0.15")
+    b, s = vr5.buy_ladder("8917.10", 230, 1000, o), vr5.sell_ladder("8917.10", 230, o)
+    assert b[0].price == vr5.round_buy_price(low / 230) and b[1].price == vr5.round_buy_price(low / 231)
+    assert s[0].price == vr5.round_sell_price(high / 230) and s[-1].price == vr5.round_sell_price(high / 1)
+    assert len(s) == 230
+    cur = vr5.buy_ladder("8917.10", 230, 1000, P)
+    assert b[1].price == cur[0].price                      # 원문 식은 현재 식보다 한 단계 앞에서 시작
+
+
+def test_investment_type_ratio_and_default_config():
+    import yaml
+    from pathlib import Path
+    cfg = yaml.safe_load(Path("config/vr5.yaml").read_text())
+    p = vr5.VRParams.from_config(cfg, env={})
+    assert p.investment_type == "ACCUMULATE" and p.pool_buy_limit_ratio == Dm("0.75")
+    assert p.ladder_formula == "CURRENT" and p.v_formula == "BASIC"   # 승인 전 기본값 유지
+    assert vr5.VRParams.from_config({**cfg, "investment_type": "LUMP"}, env={}).pool_buy_limit_ratio == Dm("0.50")
+    assert vr5.VRParams.from_config({**cfg, "investment_type": "WITHDRAW"}, env={}).pool_buy_limit_ratio == Dm("0.25")
+    assert vr5.VRParams.from_config({**cfg, "pool_buy_limit_ratio": "0.6"}, env={}).pool_buy_limit_ratio == Dm("0.6")
+
+
+def test_skill_v_formula_is_optional():
+    assert vr5.next_v("10000", "3000", 10) == Dm("10300.00")
+    # E=11000: + (11000−10000)/(2√10) = 158.11
+    assert vr5.next_v("10000", "3000", 10, 0, "SKILL", "11000") == Dm("10458.11")

@@ -17,6 +17,17 @@ from src.core.market_calendar import is_trading_day
 from src.core.money import D, money, round_buy_price, round_sell_price
 
 
+INVESTMENT_RATIO = {"ACCUMULATE": Decimal("0.75"), "LUMP": Decimal("0.50"), "WITHDRAW": Decimal("0.25")}
+
+
+def _ratio(raw, inv_type):
+    if raw in (None, "", "TYPE"):
+        if inv_type not in INVESTMENT_RATIO:
+            raise ValueError("investment_type 은 ACCUMULATE / LUMP / WITHDRAW")
+        return INVESTMENT_RATIO[inv_type]
+    return D(raw)
+
+
 @dataclass(frozen=True)
 class VRParams:
     ticker: str = "SOXL"
@@ -31,6 +42,9 @@ class VRParams:
     merge_when_exceeded: bool = True
     price_window_pct: Decimal | None = Decimal("0.30")
     cash_tolerance_usd: Decimal = Decimal("5")
+    ladder_formula: str = "CURRENT"      # CURRENT: low/(q+i), high/(q−i) | ORIGINAL(라오어 원문): low/(q+k−1), high/(q−k+1)
+    investment_type: str = "ACCUMULATE"  # ACCUMULATE 적립식 75% | LUMP 거치식 50% | WITHDRAW 인출식 25%
+    v_formula: str = "BASIC"             # BASIC: V+Pool/G±적립 | SKILL(실력공식, 옵션): + (E−V)/(2√G)
 
     @classmethod
     def from_config(cls, cfg: dict, env: dict | None = None) -> "VRParams":
@@ -44,7 +58,7 @@ class VRParams:
             g=int(get("g", 10)),
             band=D(get("band", "0.15")),
             cycle_trading_days=int(get("cycle_trading_days", 10)),
-            pool_buy_limit_ratio=D(get("pool_buy_limit_ratio", "0.75")),
+            pool_buy_limit_ratio=_ratio(get("pool_buy_limit_ratio", "TYPE"), str(get("investment_type", "ACCUMULATE")).upper()),
             additional_deposit_usd=D(get("additional_deposit_usd", "0")),
             fee_rate=D(get("fee_rate", "0.001")),
             order_type=str(get("order_type", "LOC")).upper(),
@@ -52,7 +66,14 @@ class VRParams:
             merge_when_exceeded=str(get("merge_when_exceeded", True)).lower() in ("true", "1", "yes"),
             price_window_pct=None if pw in (None, "", "null", "none") else D(pw),
             cash_tolerance_usd=D(get("cash_tolerance_usd", "5")),
+            ladder_formula=str(get("ladder_formula", "CURRENT")).upper(),
+            investment_type=str(get("investment_type", "ACCUMULATE")).upper(),
+            v_formula=str(get("v_formula", "BASIC")).upper(),
         )
+        if p.investment_type not in INVESTMENT_RATIO:
+            raise ValueError("investment_type 은 ACCUMULATE / LUMP / WITHDRAW")
+        if p.ladder_formula not in ("CURRENT", "ORIGINAL") or p.v_formula not in ("BASIC", "SKILL"):
+            raise ValueError("ladder_formula(CURRENT/ORIGINAL), v_formula(BASIC/SKILL) 값 오류")
         if p.g <= 0 or not (0 < p.band < 1) or not (0 < p.pool_buy_limit_ratio <= 1):
             raise ValueError("VR5 파라미터 범위 오류 (G>0, 0<BAND<1, 0<POOL_BUY_LIMIT_RATIO<=1)")
         if p.order_type not in ("LOC", "LIMIT"):
@@ -99,9 +120,23 @@ def bands(v, band) -> tuple[Decimal, Decimal]:
     return v * (1 - band), v * (1 + band)
 
 
-def next_v(v, pool, g: int, additional_deposit=0) -> Decimal:
-    """VR5.0 기본 공식: V + Pool/G + 추가입금 (가치 상승 반영 공식이 아니라 기본 공식)."""
-    return money(D(v) + D(pool) / D(g) + D(additional_deposit))
+def next_v(v, pool, g: int, additional_deposit=0, formula: str = "BASIC", equity=None) -> Decimal:
+    """BASIC(기본값): V + Pool/G + 적립금(인출은 음수).
+    SKILL(옵션, 기본 꺼짐): 기본 + (E − V)/(2√G), E = 갱신 시점 평가금(보유수량×종가)."""
+    out = D(v) + D(pool) / D(g) + D(additional_deposit)
+    if formula == "SKILL":
+        if equity is None:
+            raise ValueError("실력공식에는 평가금 E 가 필요")
+        out += (D(equity) - D(v)) / (2 * D(g).sqrt())
+    return money(out)
+
+
+def _buy_den(shares, i, p):
+    return shares + i - (1 if p.ladder_formula == "ORIGINAL" else 0)
+
+
+def _sell_rem(shares, i, p):
+    return shares - i + (1 if p.ladder_formula == "ORIGINAL" else 0)
 
 
 def buy_ladder(v, shares: int, budget, p: VRParams) -> list[Rung]:
@@ -112,7 +147,10 @@ def buy_ladder(v, shares: int, budget, p: VRParams) -> list[Rung]:
     if budget <= 0:
         return out
     while True:
-        price = round_buy_price(low / D(shares + i))
+        den = _buy_den(shares, i, p)
+        if den <= 0:
+            break
+        price = round_buy_price(low / D(den))
         if price <= 0:
             break
         cost = price * (1 + p.fee_rate)
@@ -127,12 +165,10 @@ def buy_ladder(v, shares: int, budget, p: VRParams) -> list[Rung]:
 
 
 def sell_ladder(v, shares: int, p: VRParams) -> list[Rung]:
+    """CURRENT: i=1..q−1, high/(q−i).  ORIGINAL: k=1..q, high/(q−k+1) (첫 줄 분모 = 보유수량 q)."""
     _, high = bands(v, p.band)
-    out = []
-    for i in range(1, shares):
-        rem = shares - i
-        out.append(Rung("SELL", i, round_sell_price(high / D(rem)), 1, i))
-    return out
+    last = shares if p.ladder_formula == "ORIGINAL" else shares - 1
+    return [Rung("SELL", i, round_sell_price(high / D(_sell_rem(shares, i, p))), 1, i) for i in range(1, last + 1)]
 
 
 def window(rungs: list[Rung], ref_price, pct) -> list[Rung]:

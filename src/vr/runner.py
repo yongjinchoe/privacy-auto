@@ -120,7 +120,8 @@ def roll_cycle(st: dict, snap: dict, trade_date: date, p: vr5.VRParams) -> dict:
     """10 거래일 갱신: V_next = V + Pool/G + 추가입금. Pool 은 갱신 시점 실제 주문가능 USD."""
     pool = D(snap["orderable_usd"])
     v_old = D(st["V"])
-    v_new = vr5.next_v(v_old, pool, p.g, p.additional_deposit_usd)
+    equity = D(snap["qty"]) * D(snap["prev_close"])
+    v_new = vr5.next_v(v_old, pool, p.g, p.additional_deposit_usd, p.v_formula, equity)
     st["history"].append({k: st[k] for k in ("cycle_no", "cycle_start_date", "next_update_date", "V", "pool_at_cycle_start", "cycle_buy_cap")})
     start = trade_date
     st.update({"cycle_no": st["cycle_no"] + 1, "cycle_start_date": start.isoformat(),

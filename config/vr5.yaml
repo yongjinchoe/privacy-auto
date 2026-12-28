@@ -4,7 +4,10 @@ ticker: SOXL
 g: 10                          # V_next = V + Pool/G + 추가입금
 band: "0.15"                   # 밴드 ±15%
 cycle_trading_days: 10         # 미국 거래일 기준 (휴장일 제외)
-pool_buy_limit_ratio: "0.75"   # 사이클당 매수 한도 = 사이클 시작 Pool × 0.75 (25%는 비상금)
+investment_type: ACCUMULATE    # ACCUMULATE 적립식 75% | LUMP 거치식 50% | WITHDRAW 인출식 25% (사이클 시작 Pool × 비율 = 사이클 매수 한도)
+pool_buy_limit_ratio: TYPE     # TYPE = 투자 유형 비율 사용. 숫자를 넣으면 그 값이 우선
+ladder_formula: CURRENT        # CURRENT low/(q+i), high/(q−i) | ORIGINAL(라오어 원문) low/(q+k−1), high/(q−k+1). 사용자 승인 전 CURRENT
+v_formula: BASIC               # BASIC V+Pool/G±적립 | SKILL 실력공식 (+(E−V)/(2√G)), 옵션만 있고 꺼 둠
 additional_deposit_usd: "0.0"
 fee_rate: "0.001"              # 매수 비용 추정용 수수료율 (가정값. 실측 체결 수수료는 거의 0)
 # 주문 등록 방식
