@@ -1,0 +1,771 @@
+{
+  "strategy_version": "VR5.0-BASIC",
+  "ticker": "SOXL",
+  "g": 10,
+  "band": "0.15",
+  "cycle_no": 1,
+  "cycle_start_date": "2026-12-28",
+  "next_update_date": "2027-01-12",
+  "V": "8917.10",
+  "V_ref_price": "38.7700",
+  "V_ref_date": "2026-12-24",
+  "pool_at_cycle_start": "3049.08",
+  "cycle_buy_cap": "2286.81",
+  "shares_at_cycle_start": 230,
+  "cash_at_cycle_start": "3049.08",
+  "submitted": {
+    "2026-12-28": [
+      {
+        "client_key": "VR5-20261228-C1-BUY-L49_49-27.16-1",
+        "side": "BUY",
+        "price": "27.16",
+        "qty": 1,
+        "status": "ACCEPTED",
+        "broker_order_no": "10361"
+      },
+      {
+        "client_key": "VR5-20261228-C1-BUY-L1_4-32.39-4",
+        "side": "BUY",
+        "price": "32.39",
+        "qty": 4,
+        "status": "ACCEPTED",
+        "broker_order_no": "10402"
+      },
+      {
+        "client_key": "VR5-20261228-C1-BUY-L5_8-31.84-4",
+        "side": "BUY",
+        "price": "31.84",
+        "qty": 4,
+        "status": "ACCEPTED",
+        "broker_order_no": "10403"
+      },
+      {
+        "client_key": "VR5-20261228-C1-BUY-L9_12-31.32-4",
+        "side": "BUY",
+        "price": "31.32",
+        "qty": 4,
+        "status": "ACCEPTED",
+        "broker_order_no": "10404"
+      },
+      {
+        "client_key": "VR5-20261228-C1-BUY-L13_16-30.81-4",
+        "side": "BUY",
+        "price": "30.81",
+        "qty": 4,
+        "status": "ACCEPTED",
+        "broker_order_no": "10405"
+      },
+      {
+        "client_key": "VR5-20261228-C1-BUY-L17_20-30.31-4",
+        "side": "BUY",
+        "price": "30.31",
+        "qty": 4,
+        "status": "ACCEPTED",
+        "broker_order_no": "10406"
+      },
+      {
+        "client_key": "VR5-20261228-C1-BUY-L21_24-29.84-4",
+        "side": "BUY",
+        "price": "29.84",
+        "qty": 4,
+        "status": "ACCEPTED",
+        "broker_order_no": "10407"
+      },
+      {
+        "client_key": "VR5-20261228-C1-BUY-L25_28-29.37-4",
+        "side": "BUY",
+        "price": "29.37",
+        "qty": 4,
+        "status": "ACCEPTED",
+        "broker_order_no": "10408"
+      },
+      {
+        "client_key": "VR5-20261228-C1-BUY-L29_32-28.92-4",
+        "side": "BUY",
+        "price": "28.92",
+        "qty": 4,
+        "status": "ACCEPTED",
+        "broker_order_no": "10409"
+      },
+      {
+        "client_key": "VR5-20261228-C1-BUY-L33_36-28.49-4",
+        "side": "BUY",
+        "price": "28.49",
+        "qty": 4,
+        "status": "ACCEPTED",
+        "broker_order_no": "10410"
+      },
+      {
+        "client_key": "VR5-20261228-C1-BUY-L37_40-28.07-4",
+        "side": "BUY",
+        "price": "28.07",
+        "qty": 4,
+        "status": "ACCEPTED",
+        "broker_order_no": "10411"
+      },
+      {
+        "client_key": "VR5-20261228-C1-BUY-L41_44-27.66-4",
+        "side": "BUY",
+        "price": "27.66",
+        "qty": 4,
+        "status": "ACCEPTED",
+        "broker_order_no": "10412"
+      },
+      {
+        "client_key": "VR5-20261228-C1-BUY-L45_48-27.26-4",
+        "side": "BUY",
+        "price": "27.26",
+        "qty": 4,
+        "status": "ACCEPTED",
+        "broker_order_no": "10413"
+      },
+      {
+        "client_key": "VR5-20261228-C1-SELL-L1_2-44.98-2",
+        "side": "SELL",
+        "price": "44.98",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "10414"
+      },
+      {
+        "client_key": "VR5-20261228-C1-SELL-L3_4-45.38-2",
+        "side": "SELL",
+        "price": "45.38",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "10415"
+      },
+      {
+        "client_key": "VR5-20261228-C1-SELL-L5_6-45.78-2",
+        "side": "SELL",
+        "price": "45.78",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "10416"
+      },
+      {
+        "client_key": "VR5-20261228-C1-SELL-L7_8-46.20-2",
+        "side": "SELL",
+        "price": "46.20",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "10417"
+      },
+      {
+        "client_key": "VR5-20261228-C1-SELL-L9_10-46.62-2",
+        "side": "SELL",
+        "price": "46.62",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "10418"
+      },
+      {
+        "client_key": "VR5-20261228-C1-SELL-L11_12-47.04-2",
+        "side": "SELL",
+        "price": "47.04",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "10419"
+      },
+      {
+        "client_key": "VR5-20261228-C1-SELL-L13_14-47.48-2",
+        "side": "SELL",
+        "price": "47.48",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "10420"
+      },
+      {
+        "client_key": "VR5-20261228-C1-SELL-L15_16-47.92-2",
+        "side": "SELL",
+        "price": "47.92",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "10421"
+      },
+      {
+        "client_key": "VR5-20261228-C1-SELL-L17_18-48.38-2",
+        "side": "SELL",
+        "price": "48.38",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "10422"
+      },
+      {
+        "client_key": "VR5-20261228-C1-SELL-L19_20-48.84-2",
+        "side": "SELL",
+        "price": "48.84",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "10423"
+      },
+      {
+        "client_key": "VR5-20261228-C1-SELL-L21_22-49.31-2",
+        "side": "SELL",
+        "price": "49.31",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "10424"
+      },
+      {
+        "client_key": "VR5-20261228-C1-SELL-L23_24-49.78-2",
+        "side": "SELL",
+        "price": "49.78",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "10425"
+      },
+      {
+        "client_key": "VR5-20261228-C1-SELL-L25_26-50.27-2",
+        "side": "SELL",
+        "price": "50.27",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "10426"
+      }
+    ],
+    "2026-12-29": [
+      {
+        "client_key": "VR5-20261229-C1-BUY-L1_3-32.67-3",
+        "side": "BUY",
+        "price": "32.67",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39079"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L4_6-32.25-3",
+        "side": "BUY",
+        "price": "32.25",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39081"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L7_9-31.84-3",
+        "side": "BUY",
+        "price": "31.84",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39082"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L10_12-31.45-3",
+        "side": "BUY",
+        "price": "31.45",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39083"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L13_15-31.06-3",
+        "side": "BUY",
+        "price": "31.06",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39084"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L16_18-30.68-3",
+        "side": "BUY",
+        "price": "30.68",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39085"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L19_21-30.31-3",
+        "side": "BUY",
+        "price": "30.31",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39086"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L22_24-29.95-3",
+        "side": "BUY",
+        "price": "29.95",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39088"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L25_27-29.60-3",
+        "side": "BUY",
+        "price": "29.60",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39089"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L28_30-29.26-3",
+        "side": "BUY",
+        "price": "29.26",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39091"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L31_33-28.92-3",
+        "side": "BUY",
+        "price": "28.92",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39092"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L34_36-28.60-3",
+        "side": "BUY",
+        "price": "28.60",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39093"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L37_39-28.28-3",
+        "side": "BUY",
+        "price": "28.28",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39094"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L40_42-27.96-3",
+        "side": "BUY",
+        "price": "27.96",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39095"
+      },
+      {
+        "client_key": "VR5-20261229-C1-BUY-L43_44-27.76-2",
+        "side": "BUY",
+        "price": "27.76",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "39096"
+      },
+      {
+        "client_key": "VR5-20261229-C1-SELL-L1_3-44.98-3",
+        "side": "SELL",
+        "price": "44.98",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39097"
+      },
+      {
+        "client_key": "VR5-20261229-C1-SELL-L4_6-45.58-3",
+        "side": "SELL",
+        "price": "45.58",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39098"
+      },
+      {
+        "client_key": "VR5-20261229-C1-SELL-L7_9-46.20-3",
+        "side": "SELL",
+        "price": "46.20",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39100"
+      },
+      {
+        "client_key": "VR5-20261229-C1-SELL-L10_12-46.83-3",
+        "side": "SELL",
+        "price": "46.83",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39101"
+      },
+      {
+        "client_key": "VR5-20261229-C1-SELL-L13_15-47.48-3",
+        "side": "SELL",
+        "price": "47.48",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39103"
+      },
+      {
+        "client_key": "VR5-20261229-C1-SELL-L16_18-48.15-3",
+        "side": "SELL",
+        "price": "48.15",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39105"
+      },
+      {
+        "client_key": "VR5-20261229-C1-SELL-L19_21-48.84-3",
+        "side": "SELL",
+        "price": "48.84",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39106"
+      },
+      {
+        "client_key": "VR5-20261229-C1-SELL-L22_24-49.54-3",
+        "side": "SELL",
+        "price": "49.54",
+        "qty": 3,
+        "status": "ACCEPTED",
+        "broker_order_no": "39107"
+      },
+      {
+        "client_key": "VR5-20261229-C1-SELL-L25_27-50.27-3",
+        "side": "SELL",
+        "price": "50.27",
+        "qty": 3,
+        "status": "ERROR",
+        "error": "주문 응답 유실: ('Connection aborted.', BrokenPipeError(32, 'Broken pipe'))"
+      }
+    ],
+    "2026-12-30": [
+      {
+        "client_key": "VR5-20261230-C1-BUY-L1_5-32.39-5",
+        "side": "BUY",
+        "price": "32.39",
+        "qty": 5,
+        "status": "ACCEPTED",
+        "broker_order_no": "37463"
+      },
+      {
+        "client_key": "VR5-20261230-C1-BUY-L6_10-31.71-5",
+        "side": "BUY",
+        "price": "31.71",
+        "qty": 5,
+        "status": "ACCEPTED",
+        "broker_order_no": "37464"
+      },
+      {
+        "client_key": "VR5-20261230-C1-BUY-L11_15-31.06-5",
+        "side": "BUY",
+        "price": "31.06",
+        "qty": 5,
+        "status": "ACCEPTED",
+        "broker_order_no": "37465"
+      },
+      {
+        "client_key": "VR5-20261230-C1-BUY-L16_20-30.43-5",
+        "side": "BUY",
+        "price": "30.43",
+        "qty": 5,
+        "status": "ACCEPTED",
+        "broker_order_no": "37467"
+      },
+      {
+        "client_key": "VR5-20261230-C1-BUY-L21_25-29.84-5",
+        "side": "BUY",
+        "price": "29.84",
+        "qty": 5,
+        "status": "ACCEPTED",
+        "broker_order_no": "37468"
+      },
+      {
+        "client_key": "VR5-20261230-C1-BUY-L26_30-29.26-5",
+        "side": "BUY",
+        "price": "29.26",
+        "qty": 5,
+        "status": "ACCEPTED",
+        "broker_order_no": "37469"
+      },
+      {
+        "client_key": "VR5-20261230-C1-BUY-L31_35-28.71-5",
+        "side": "BUY",
+        "price": "28.71",
+        "qty": 5,
+        "status": "ACCEPTED",
+        "broker_order_no": "37470"
+      },
+      {
+        "client_key": "VR5-20261230-C1-BUY-L36_40-28.17-5",
+        "side": "BUY",
+        "price": "28.17",
+        "qty": 5,
+        "status": "ACCEPTED",
+        "broker_order_no": "37471"
+      },
+      {
+        "client_key": "VR5-20261230-C1-BUY-L41_45-27.66-5",
+        "side": "BUY",
+        "price": "27.66",
+        "qty": 5,
+        "status": "ACCEPTED",
+        "broker_order_no": "37473"
+      },
+      {
+        "client_key": "VR5-20261230-C1-BUY-L46_50-27.16-5",
+        "side": "BUY",
+        "price": "27.16",
+        "qty": 5,
+        "status": "ACCEPTED",
+        "broker_order_no": "37475"
+      },
+      {
+        "client_key": "VR5-20261230-C1-BUY-L51_55-26.68-5",
+        "side": "BUY",
+        "price": "26.68",
+        "qty": 5,
+        "status": "ACCEPTED",
+        "broker_order_no": "37476"
+      },
+      {
+        "client_key": "VR5-20261230-C1-BUY-L56_60-26.22-5",
+        "side": "BUY",
+        "price": "26.22",
+        "qty": 5,
+        "status": "ACCEPTED",
+        "broker_order_no": "37477"
+      },
+      {
+        "client_key": "VR5-20261230-C1-BUY-L61_62-26.04-2",
+        "side": "BUY",
+        "price": "26.04",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "37478"
+      },
+      {
+        "client_key": "VR5-20261230-C1-SELL-L1_2-44.79-2",
+        "side": "SELL",
+        "price": "44.79",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "37479"
+      },
+      {
+        "client_key": "VR5-20261230-C1-SELL-L3_4-45.18-2",
+        "side": "SELL",
+        "price": "45.18",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "37481"
+      },
+      {
+        "client_key": "VR5-20261230-C1-SELL-L5_6-45.58-2",
+        "side": "SELL",
+        "price": "45.58",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "37482"
+      },
+      {
+        "client_key": "VR5-20261230-C1-SELL-L7_8-45.99-2",
+        "side": "SELL",
+        "price": "45.99",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "37483"
+      },
+      {
+        "client_key": "VR5-20261230-C1-SELL-L9_10-46.41-2",
+        "side": "SELL",
+        "price": "46.41",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "37484"
+      },
+      {
+        "client_key": "VR5-20261230-C1-SELL-L11_12-46.83-2",
+        "side": "SELL",
+        "price": "46.83",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "37486"
+      },
+      {
+        "client_key": "VR5-20261230-C1-SELL-L13_14-47.26-2",
+        "side": "SELL",
+        "price": "47.26",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "37487"
+      },
+      {
+        "client_key": "VR5-20261230-C1-SELL-L15_16-47.70-2",
+        "side": "SELL",
+        "price": "47.70",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "37489"
+      },
+      {
+        "client_key": "VR5-20261230-C1-SELL-L17_18-48.15-2",
+        "side": "SELL",
+        "price": "48.15",
+        "qty": 2,
+        "status": "ACCEPTED",
+        "broker_order_no": "37492"
+      }
+    ],
+    "2026-12-31": [
+      {
+        "client_key": "VR5-20261231-C1-BUY-L1_6-32.25-6",
+        "side": "BUY",
+        "price": "32.25",
+        "qty": 6,
+        "status": "ACCEPTED",
+        "broker_order_no": "27851"
+      },
+      {
+        "client_key": "VR5-20261231-C1-BUY-L7_12-31.45-6",
+        "side": "BUY",
+        "price": "31.45",
+        "qty": 6,
+        "status": "ACCEPTED",
+        "broker_order_no": "27852"
+      },
+      {
+        "client_key": "VR5-20261231-C1-BUY-L13_18-30.68-6",
+        "side": "BUY",
+        "price": "30.68",
+        "qty": 6,
+        "status": "ACCEPTED",
+        "broker_order_no": "27853"
+      },
+      {
+        "client_key": "VR5-20261231-C1-BUY-L19_24-29.95-6",
+        "side": "BUY",
+        "price": "29.95",
+        "qty": 6,
+        "status": "ACCEPTED",
+        "broker_order_no": "27854"
+      },
+      {
+        "client_key": "VR5-20261231-C1-BUY-L25_30-29.26-6",
+        "side": "BUY",
+        "price": "29.26",
+        "qty": 6,
+        "status": "ACCEPTED",
+        "broker_order_no": "27855"
+      },
+      {
+        "client_key": "VR5-20261231-C1-BUY-L31_36-28.60-6",
+        "side": "BUY",
+        "price": "28.60",
+        "qty": 6,
+        "status": "ACCEPTED",
+        "broker_order_no": "27857"
+      },
+      {
+        "client_key": "VR5-20261231-C1-BUY-L37_42-27.96-6",
+        "side": "BUY",
+        "price": "27.96",
+        "qty": 6,
+        "status": "ACCEPTED",
+        "broker_order_no": "27858"
+      },
+      {
+        "client_key": "VR5-20261231-C1-BUY-L43_48-27.36-6",
+        "side": "BUY",
+        "price": "27.36",
+        "qty": 6,
+        "status": "ACCEPTED",
+        "broker_order_no": "27859"
+      },
+      {
+        "client_key": "VR5-20261231-C1-BUY-L49_54-26.78-6",
+        "side": "BUY",
+        "price": "26.78",
+        "qty": 6,
+        "status": "ACCEPTED",
+        "broker_order_no": "27860"
+      },
+      {
+        "client_key": "VR5-20261231-C1-BUY-L55_60-26.22-6",
+        "side": "BUY",
+        "price": "26.22",
+        "qty": 6,
+        "status": "ACCEPTED",
+        "broker_order_no": "27861"
+      },
+      {
+        "client_key": "VR5-20261231-C1-BUY-L61_66-25.69-6",
+        "side": "BUY",
+        "price": "25.69",
+        "qty": 6,
+        "status": "ACCEPTED",
+        "broker_order_no": "27862"
+      },
+      {
+        "client_key": "VR5-20261231-C1-BUY-L67_72-25.18-6",
+        "side": "BUY",
+        "price": "25.18",
+        "qty": 6,
+        "status": "ACCEPTED",
+        "broker_order_no": "27863"
+      },
+      {
+        "client_key": "VR5-20261231-C1-BUY-L73_76-24.85-4",
+        "side": "BUY",
+        "price": "24.85",
+        "qty": 4,
+        "status": "ACCEPTED",
+        "broker_order_no": "27864"
+      },
+      {
+        "client_key": "VR5-20261231-C1-SELL-L1_1-44.59-1",
+        "side": "SELL",
+        "price": "44.59",
+        "qty": 1,
+        "status": "ACCEPTED",
+        "broker_order_no": "27866"
+      },
+      {
+        "client_key": "VR5-20261231-C1-SELL-L2_2-44.79-1",
+        "side": "SELL",
+        "price": "44.79",
+        "qty": 1,
+        "status": "ACCEPTED",
+        "broker_order_no": "27867"
+      },
+      {
+        "client_key": "VR5-20261231-C1-SELL-L3_3-44.98-1",
+        "side": "SELL",
+        "price": "44.98",
+        "qty": 1,
+        "status": "ACCEPTED",
+        "broker_order_no": "27868"
+      },
+      {
+        "client_key": "VR5-20261231-C1-SELL-L4_4-45.18-1",
+        "side": "SELL",
+        "price": "45.18",
+        "qty": 1,
+        "status": "ACCEPTED",
+        "broker_order_no": "27869"
+      },
+      {
+        "client_key": "VR5-20261231-C1-SELL-L5_5-45.38-1",
+        "side": "SELL",
+        "price": "45.38",
+        "qty": 1,
+        "status": "ACCEPTED",
+        "broker_order_no": "27870"
+      },
+      {
+        "client_key": "VR5-20261231-C1-SELL-L6_6-45.58-1",
+        "side": "SELL",
+        "price": "45.58",
+        "qty": 1,
+        "status": "ACCEPTED",
+        "broker_order_no": "27871"
+      },
+      {
+        "client_key": "VR5-20261231-C1-SELL-L7_7-45.78-1",
+        "side": "SELL",
+        "price": "45.78",
+        "qty": 1,
+        "status": "ACCEPTED",
+        "broker_order_no": "27872"
+      },
+      {
+        "client_key": "VR5-20261231-C1-SELL-L8_8-45.99-1",
+        "side": "SELL",
+        "price": "45.99",
+        "qty": 1,
+        "status": "ACCEPTED",
+        "broker_order_no": "27873"
+      }
+    ]
+  },
+  "history": []
+}
